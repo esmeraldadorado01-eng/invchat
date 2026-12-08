@@ -1,0 +1,2716 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InvChat · Tienda y Galpón</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f4f6f9;--card:#fff;--ink:#18212f;--muted:#6a7587;--line:#e3e7ee;--soft:#eef1f6;
+  --accent:#2563eb;--accent-ink:#fff;--accent-soft:#e8f0fe;
+  --ok:#0f7a55;--ok-bg:#e3f5ee;--warn:#9a5b00;--warn-bg:#fff2d9;--bad:#b42318;--bad-bg:#fde8e6;
+  --radius:12px;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0f141b;--card:#171e28;--ink:#e6ebf2;--muted:#93a0b4;--line:#263040;--soft:#1e2733;
+    --accent:#5b8cff;--accent-ink:#0b1220;--accent-soft:#1c2a47;
+    --ok:#4fd1a1;--ok-bg:#12302a;--warn:#f0b24a;--warn-bg:#352a12;--bad:#ff8a7e;--bad-bg:#3a1c19;--shadow:none}
+}
+html,body{margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+small,.muted{color:var(--muted)}
+.center{text-align:center}
+[hidden]{display:none!important}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:15px}
+.brand small{font-weight:400;display:block;line-height:1.1}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:9px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.lockbtn{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.lockbtn.locked{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.lockbtn.unlocked{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+
+details.more{position:relative}
+details.more summary{list-style:none;cursor:pointer}
+details.more summary::-webkit-details-marker{display:none}
+details.more .menu{position:absolute;right:0;top:calc(100% + 6px);min-width:265px;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;z-index:30;display:flex;flex-direction:column}
+.menu button,.menu label{background:none;border:0;text-align:left;padding:8px 10px;border-radius:7px;cursor:pointer}
+.menu button:hover{background:var(--soft)}
+.menu label{display:flex;flex-direction:column;gap:4px;cursor:default;font-size:12.5px;color:var(--muted)}
+.menu select{padding:5px;border:1px solid var(--line);border-radius:7px;background:var(--card)}
+.menu hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
+.menu .danger{color:var(--bad)}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16px;max-width:1540px;margin:0 auto;align-items:start}
+.panel{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{padding:12px 14px}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi.alert{border-color:var(--warn);cursor:pointer}
+.kpi.alert .v{color:var(--warn)}
+.kpi#kAlertCard{cursor:pointer}
+
+/* Selector de área (Tienda / Galpón) */
+.areabar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--soft);border-radius:var(--radius) var(--radius) 0 0}
+.areaswitch{display:flex;gap:6px;flex-wrap:wrap}
+.areaswitch button{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:700;color:var(--muted)}
+.areaswitch button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sublocs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sublocs button{border:1px solid var(--line);background:var(--card);padding:5px 10px;border-radius:99px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)}
+.sublocs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px}
+.search{flex:1 1 200px;min-width:140px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:7px 10px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--accent-soft);color:var(--accent)}
+.set{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px}
+.set input{width:54px;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.tabs{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 12px;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tablewrap{overflow:auto;max-height:calc(100vh - 365px);min-height:170px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:4px 8px;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding:9px 8px;z-index:1}
+th[data-sort]{cursor:pointer;user-select:none}
+th[data-sort]:hover{color:var(--ink)}
+td{border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--soft)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td input,td select{border:1px solid transparent;background:transparent;padding:6px 7px;border-radius:7px}
+td input{width:100%}
+td select{background:var(--card);border-color:var(--line);font-size:13px}
+td input:hover,td select:hover{border-color:var(--line)}
+td input:focus,td select:focus{outline:none;border-color:var(--accent);background:var(--card)}
+td input[type=number]{text-align:right;width:92px;-moz-appearance:textfield}
+td input[type=number]::-webkit-outer-spin-button,td input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+td:nth-child(1) input{min-width:78px;width:94px}
+td:nth-child(2) input{min-width:190px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.low{background:var(--warn-bg);color:var(--warn)}
+.pill.out{background:var(--bad-bg);color:var(--bad)}
+.pill.t-out{background:var(--bad-bg);color:var(--bad)}
+.pill.t-in{background:var(--ok-bg);color:var(--ok)}
+.pill.area-t{background:var(--accent-soft);color:var(--accent)}
+.pill.area-g{background:var(--warn-bg);color:var(--warn)}
+tr.undone td{opacity:.45;text-decoration:line-through}
+.icon{border:0;background:none;cursor:pointer;color:var(--muted);padding:4px 7px;border-radius:6px}
+.icon:hover{background:var(--bad-bg);color:var(--bad)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.empty{padding:40px 20px;text-align:center}
+.empty h3{margin:0 0 6px}
+.empty .row{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
+/* Resumen detallado */
+.sum-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sum-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sum-filters select{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+
+/* Gráfica de ventas */
+.chartbox{padding:14px 16px}
+.chart-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.chart-summary{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.chart-summary b{color:var(--ink)}
+.canvas-wrap{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px}
+#salesCanvas{display:block;width:100%;height:250px}
+.top-sales{margin-top:14px}
+.top-sales h4{margin:0 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.top-row{display:grid;grid-template-columns:minmax(120px,1.5fr) minmax(80px,2fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.top-row:last-child{border-bottom:0}
+.meter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+/* Chat */
+.chat{position:sticky;top:64px;height:calc(100vh - 80px);display:flex;flex-direction:column;overflow:hidden}
+.chat-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line)}
+.chat-h b{font-size:15px}
+.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{display:flex}
+.msg.user{justify-content:flex-end}
+.bubble{max-width:92%;padding:9px 12px;border-radius:14px;background:var(--soft);line-height:1.5;overflow-wrap:anywhere}
+.msg.user .bubble{background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.msg.bot .bubble{border-bottom-left-radius:4px}
+.tag{display:inline-block;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:700;margin-right:4px}
+.tag.out{background:var(--bad-bg);color:var(--bad)}
+.tag.in{background:var(--ok-bg);color:var(--ok)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.trf{background:var(--accent-soft);color:var(--accent)}
+.qbtns{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.qbtn{border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:9px;padding:7px 10px;cursor:pointer;text-align:left;font-weight:600}
+.qbtn:hover:not(:disabled){background:var(--accent-soft)}
+.qbtn.ghost{border-color:var(--line);color:var(--muted)}
+.qbtn:disabled{opacity:.5;cursor:default}
+.qbtn.picked{background:var(--accent);color:var(--accent-ink);opacity:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:thin}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 11px;cursor:pointer;font-size:12.5px;white-space:nowrap}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chatform{display:flex;gap:8px;padding:10px 12px 12px}
+.chatform input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.chatform input:focus,.search:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+
+/* Dialogs */
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--card);color:var(--ink);width:min(940px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog#dlgAuth{width:min(380px,92vw)}
+dialog#dlgTransfer{width:min(520px,94vw)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(10,14,20,.55);backdrop-filter:blur(2px)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dh b{font-size:16px}
+.db{padding:14px 16px;overflow:auto;flex:1}
+.df{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.df label{margin-right:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.df select,.db select,.db input[type=number],.db input[type=text],.db textarea{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.authfield{display:flex;flex-direction:column;gap:5px;margin:10px 0}
+.authfield label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.authfield input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:15px}
+.authfield input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.autherr{color:var(--bad);font-size:13px;font-weight:600;margin-top:4px}
+
+.trf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.trf-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+.trf-box b{font-size:13px}
+.trf-box label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+.trf-box select{width:100%;background:var(--card);color:var(--ink)}
+@media(max-width:540px){.trf-grid{grid-template-columns:1fr}}
+
+.grid5{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.grid5 label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+.grid5 select{width:100%;color:var(--ink)}
+.row2{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.note{background:var(--warn-bg);color:var(--warn);padding:9px 12px;border-radius:9px;margin:8px 0;font-size:13px}
+.info{background:var(--accent-soft);color:var(--accent);padding:9px 12px;border-radius:9px;margin:8px 0;font-size:13px}
+.prev{overflow:auto;border:1px solid var(--line);border-radius:9px;max-height:280px}
+.prev table td,.prev table th{padding:6px 9px;font-size:13px}
+.db textarea{width:100%;min-height:150px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+.pdfitems td input,.pdfitems td select{border-color:var(--line)}
+.pdfitems td input[type=checkbox]{width:auto}
+.imgwrap{display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:14px;align-items:start}
+.imgprev{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);position:sticky;top:0}
+.imgprev img{display:block;width:100%;max-height:440px;object-fit:contain}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+tr.warnrow td{background:var(--warn-bg)}
+@media(max-width:700px){.imgwrap{grid-template-columns:1fr}.imgprev{position:static}}
+
+#drop{position:fixed;inset:0;z-index:100;background:rgba(37,99,235,.18);backdrop-filter:blur(2px);display:none;place-items:center;pointer-events:none}
+#drop.on{display:grid}
+#drop div{background:var(--card);border:2px dashed var(--accent);border-radius:16px;padding:30px 44px;font-weight:700;font-size:18px}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(20px);background:#18212f;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.bottomnav{display:none}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr;padding:10px 10px 74px}
+  .chat{position:static;height:calc(100dvh - 140px);min-height:420px}
+  body[data-view=inv] #panelChat{display:none}
+  body[data-view=chat] #panelInv{display:none}
+  .bottomnav{display:grid;grid-template-columns:1fr 1fr;position:fixed;bottom:0;left:0;right:0;z-index:25;background:var(--card);border-top:1px solid var(--line)}
+  .bottomnav button{border:0;background:none;padding:13px 8px;font-weight:700;color:var(--muted);cursor:pointer}
+  .bottomnav button.on{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .tablewrap{max-height:none}
+  .brand small{display:none}
+  #toast{bottom:84px}
+}
+@media(max-width:640px){
+  .col-val{display:none}
+  .actions .btn{padding:6px 9px}
+  .kpi .v{font-size:20px}
+}
+</style>
+</head>
+<body data-view="inv">
+
+<header class="top">
+  <div class="brand"><div class="logo">▣</div><div>InvChat<small class="muted">Tienda (Depósitos 1-3) y Galpón (1-3)</small></div></div>
+  <div class="actions">
+    <button class="btn lockbtn locked" id="btnLock" title="Haz clic para ingresar usuario y clave o bloquear">🔒 Bloqueado</button>
+    <button class="btn primary" id="btnLoadTienda">Cargar a Tienda</button>
+    <button class="btn" id="btnLoadGalpon">Cargar a Galpón</button>
+    <details class="more" id="more">
+      <summary class="btn">Más ▾</summary>
+      <div class="menu">
+        <button data-act="exportSummary">Descargar resumen detallado (.csv)</button>
+        <button data-act="exportInv">Exportar inventario actual (.csv)</button>
+        <button data-act="exportHist">Exportar historial de movimientos (.csv)</button>
+        <hr>
+        <button data-act="backup">Guardar respaldo completo (.json)</button>
+        <button data-act="restore">Restaurar respaldo (.json)</button>
+        <hr>
+        <button data-act="sample">Cargar datos de ejemplo</button>
+        <label>Formato CSV
+          <select id="csvFmt">
+            <option value="semi">Excel en español (; y coma decimal)</option>
+            <option value="comma">Estándar (, y punto decimal)</option>
+          </select>
+        </label>
+        <hr>
+        <button data-act="clearHist" class="danger">Limpiar historial</button>
+        <button data-act="clearAll" class="danger">Borrar todo</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main class="layout">
+  <section id="panelInv" class="panel">
+    <div class="kpis">
+      <div class="card kpi"><div class="l" id="kProdLbl">Referencias Tienda</div><div class="v" id="kProd">0</div><div class="s" id="kProdSub">en Tienda</div></div>
+      <div class="card kpi"><div class="l" id="kUnitsLbl">Unidades Tienda</div><div class="v" id="kUnits">0</div><div class="s" id="kUnitsSub">en total</div></div>
+      <div class="card kpi"><div class="l" id="kValLbl">Valor en Tienda</div><div class="v" id="kVal">$0,00</div><div class="s" id="kValSub">stock × precio</div></div>
+      <div class="card kpi" id="kAlertCard" title="Ver productos con alerta"><div class="l">Alertas de stock</div><div class="v" id="kAlert">0</div><div class="s" id="kAlertSub">—</div></div>
+    </div>
+
+    <div class="card">
+      <!-- Selector principal: Tienda vs Galpón + sub-ubicaciones -->
+      <div class="areabar">
+        <div class="areaswitch" id="areaSwitch">
+          <button data-area="tienda" class="on">🏪 Tienda</button>
+          <button data-area="galpon">🏭 Galpón</button>
+        </div>
+        <div class="sublocs" id="subLocs"></div>
+      </div>
+
+      <div class="toolbar">
+        <input class="search" id="search" type="search" placeholder="Buscar por código, descripción o ubicación…" autocomplete="off">
+        <div class="seg" id="seg">
+          <button data-filter="all" class="on">Todos</button>
+          <button data-filter="ok">OK</button>
+          <button data-filter="low">Bajo</button>
+          <button data-filter="out">Agotado</button>
+        </div>
+        <div class="set" title="Se considera stock bajo cuando la cantidad es menor o igual a este valor">Bajo ≤ <input id="setLow" type="number" min="0" step="1"></div>
+        <div class="set" id="curWrap">Moneda <input id="setCur" type="text" maxlength="4" style="width:46px"></div>
+        <button class="btn sm" id="btnTransfer" title="Transferir mercancía entre Galpón y Tienda">⇄ Transferir</button>
+        <button class="btn sm" id="btnAdd">+ Agregar</button>
+      </div>
+
+      <div class="tabs">
+        <button data-tab="inv" class="on">Inventario</button>
+        <button data-tab="summary">Resumen detallado</button>
+        <button data-tab="hist">Historial de movimientos</button>
+        <button data-tab="chart">Gráfica de ventas</button>
+      </div>
+
+      <!-- Pestaña 1: Inventario (cambia columnas según Tienda o Galpón) -->
+      <div id="viewInv">
+        <div class="tablewrap">
+          <table>
+            <thead id="invThead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty" hidden>
+          <h3 id="emptyTitle">Sin registros aquí</h3>
+          <div class="muted" id="emptyDesc">Carga un archivo/foto o agrega un ítem manualmente.</div>
+          <div class="row">
+            <button class="btn primary" data-act="load">Cargar archivo / foto</button>
+            <button class="btn" data-act="add">+ Agregar ítem</button>
+          </div>
+        </div>
+        <div class="foot"><small id="tableInfo" class="muted"></small><small class="muted">Usuario y clave requeridos para agregar, editar, transferir o descontar.</small></div>
+      </div>
+
+      <!-- Pestaña 2: Resumen Detallado Descargable -->
+      <div id="viewSummary" hidden>
+        <div class="sum-bar">
+          <div class="sum-filters">
+            <label>Ver:
+              <select id="sumAreaFilter">
+                <option value="all">Tienda y Galpón (Todo)</option>
+                <option value="tienda">Solo Tienda (Depósitos 1-3)</option>
+                <option value="galpon">Solo Galpón (Galpones 1-3)</option>
+              </select>
+            </label>
+            <small class="muted" id="sumInfo"></small>
+          </div>
+          <button class="btn primary sm" id="btnDownloadSummary">⬇ Descargar Resumen Detallado (CSV)</button>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Área</th>
+                <th>Ubicación / Depósito</th>
+                <th>Código</th>
+                <th>Descripción</th>
+                <th class="num">Stock Actual</th>
+                <th class="num">Total Ingresado</th>
+                <th>Último Ingreso</th>
+                <th class="num">Total Salido</th>
+                <th>Última Salida</th>
+                <th class="num">Precio</th>
+                <th class="num">Valor</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
+        <div class="foot"><small class="muted">Incluye fechas exactas de último ingreso y última salida por código y ubicación.</small></div>
+      </div>
+
+      <!-- Pestaña 3: Historial de Movimientos -->
+      <div id="viewHist" hidden>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Área / Ubicación</th><th>Tipo</th><th>Código / Descripción</th><th class="num">Cantidad</th><th class="num">Stock Final</th></tr></thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+        <div class="foot"><small class="muted">Registro cronológico de entradas, salidas, transferencias e importaciones.</small></div>
+      </div>
+
+      <!-- Pestaña 4: Gráfica de Ventas -->
+      <div id="viewChart" hidden>
+        <div class="chartbox">
+          <div class="chart-top">
+            <div class="chart-summary" id="salesSummary"></div>
+            <div class="seg" id="chartMetric">
+              <button data-metric="units" class="on">Unidades</button>
+              <button data-metric="amount">Monto</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="salesCanvas" width="760" height="250"></canvas>
+          </div>
+          <div class="top-sales">
+            <h4>Productos más vendidos</h4>
+            <div id="topSalesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside id="panelChat" class="panel card chat">
+    <div class="chat-h">
+      <b>Chat de movimientos</b>
+      <button class="btn sm" id="btnUndo" disabled>↶ Deshacer último</button>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form class="chatform" id="chatForm" autocomplete="off">
+      <input id="chatInput" type="text" placeholder="Ej.: transferir 5 LIQ-01 de galpon 1 a tienda deposito 2…" enterkeyhint="send">
+      <button class="btn primary" type="submit">Enviar</button>
+    </form>
+  </aside>
+</main>
+
+<nav class="bottomnav">
+  <button data-view="inv" class="on">Inventario</button>
+  <button data-view="chat">Chat</button>
+</nav>
+
+<div id="drop"><div>Suelta tu archivo o imagen para importarlo</div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf,.png,.jpg,.jpeg,.webp" hidden>
+<input type="file" id="jsonFile" accept=".json,application/json" hidden>
+
+<!-- Diálogo de Usuario y Clave -->
+<dialog id="dlgAuth">
+  <div class="dh"><b>Ingreso de usuario</b><button class="icon" id="authX" aria-label="Cerrar">✕</button></div>
+  <form id="authForm" autocomplete="off">
+    <div class="db">
+      <div id="authDesc" class="muted">Ingresa tu usuario y clave para modificar el inventario.</div>
+      <div class="authfield">
+        <label for="authUser">Usuario</label>
+        <input id="authUser" type="text" autocomplete="off" placeholder="Usuario">
+      </div>
+      <div class="authfield">
+        <label for="authPass">Clave</label>
+        <input id="authPass" type="password" autocomplete="new-password" placeholder="Clave">
+      </div>
+      <div id="authErr" class="autherr" hidden></div>
+    </div>
+    <div class="df">
+      <button type="button" class="btn" id="authCancel">Cancelar</button>
+      <button type="submit" class="btn primary">Ingresar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Diálogo de Transferencia Rápida (Galpón <-> Tienda) -->
+<dialog id="dlgTransfer">
+  <div class="dh"><b>⇄ Transferir mercancía</b><button class="icon" id="trfX" aria-label="Cerrar">✕</button></div>
+  <form id="trfForm" autocomplete="off">
+    <div class="db">
+      <div class="muted" style="margin-bottom:8px">Descuenta del origen y suma automáticamente en el destino en un solo paso.</div>
+      <div class="trf-grid">
+        <div class="trf-box">
+          <b>📤 Origen (Sale de)</b>
+          <label>Área origen
+            <select id="trfFromArea">
+              <option value="galpon">🏭 Galpón</option>
+              <option value="tienda">🏪 Tienda</option>
+            </select>
+          </label>
+          <label>Ubicación / Depósito
+            <select id="trfFromLoc"></select>
+          </label>
+        </div>
+        <div class="trf-box">
+          <b>📥 Destino (Entra a)</b>
+          <label>Área destino
+            <select id="trfToArea">
+              <option value="tienda">🏪 Tienda</option>
+              <option value="galpon">🏭 Galpón</option>
+            </select>
+          </label>
+          <label>Ubicación / Depósito
+            <select id="trfToLoc"></select>
+          </label>
+        </div>
+      </div>
+      <div class="authfield">
+        <label for="trfProd">Producto disponible en origen</label>
+        <select id="trfProd" style="width:100%;background:var(--bg)"></select>
+      </div>
+      <div class="authfield">
+        <label for="trfQty">Cantidad a transferir</label>
+        <input id="trfQty" type="number" step="any" min="0.001" value="1" required>
+      </div>
+      <div id="trfErr" class="autherr" hidden></div>
+    </div>
+    <div class="df">
+      <button type="button" class="btn" id="trfCancel">Cancelar</button>
+      <button type="submit" class="btn primary">Confirmar transferencia</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Diálogo de Importación -->
+<dialog id="dlgImport">
+  <div class="dh"><b id="impTitle">Importar</b><button class="icon" id="impX" aria-label="Cerrar">✕</button></div>
+  <div class="db">
+    <div class="row2" style="background:var(--soft);padding:8px 10px;border-radius:9px">
+      <label>Destino:
+        <select id="impTargetArea">
+          <option value="tienda">🏪 Tienda (con precio)</option>
+          <option value="galpon">🏭 Galpón (solo código, descripción, ubicación y cantidad)</option>
+        </select>
+      </label>
+      <label id="impDefaultLocWrap">Ubicación / Depósito por defecto:
+        <select id="impDefaultLoc"></select>
+      </label>
+    </div>
+    <div id="impTable" hidden></div>
+    <div id="impPdf" hidden></div>
+    <div id="impImg" hidden></div>
+  </div>
+  <div class="df">
+    <label>Al importar:
+      <select id="impMode">
+        <option value="add">Combinar: sumar al stock existente</option>
+        <option value="overwrite">Combinar: reemplazar stock de los existentes</option>
+        <option value="replace">Reemplazar toda esta área</option>
+      </select>
+    </label>
+    <button class="btn" id="impCancel">Cancelar</button>
+    <button class="btn primary" id="impGo">Importar</button>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<!-- ================= MOTOR ================= -->
+<script id="engine">
+const STOP = new Set(['de','del','la','el','los','las','un','una','unos','unas','en','para','con','x','al','por','y','e']);
+const TIENDA_LOCS = ['Depósito 1', 'Depósito 2', 'Depósito 3'];
+const GALPON_LOCS = ['Galpón 1', 'Galpón 2', 'Galpón 3'];
+
+function norm(s){
+  return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+function compact(s){ return norm(s).replace(/[^a-z0-9]/g, ''); }
+function tokens(s){ return norm(s).split(/[^a-z0-9]+/).filter(t => t && !STOP.has(t)); }
+
+function normalizeLocation(raw, area){
+  const n = norm(raw);
+  if (area === 'galpon'){
+    if (/3|tres/.test(n)) return 'Galpón 3';
+    if (/2|dos/.test(n)) return 'Galpón 2';
+    return 'Galpón 1';
+  }
+  if (/3|tres/.test(n)) return 'Depósito 3';
+  if (/2|dos/.test(n)) return 'Depósito 2';
+  return 'Depósito 1';
+}
+
+function stem(t){
+  if (t.length > 4 && t.endsWith('ces')) return t.slice(0, -3) + 'z';
+  if (t.length > 4 && /(ones|anes|ines|enes|unes)$/.test(t)) return t.slice(0, -2);
+  if (t.length > 3 && t.endsWith('s')) return t.slice(0, -1);
+  return t;
+}
+function lev(a, b){
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++){
+    const cur = [i];
+    for (let j = 1; j <= n; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+function tokMatch(q, n){
+  if (q === n) return 1;
+  const a = stem(q), b = stem(n);
+  if (a === b) return 1;
+  if (q.length >= 4 && n.startsWith(q)) return .9;
+  if (a.length >= 5 && b.length >= 5){
+    const d = lev(a, b);
+    if (d <= 1 || (a.length >= 8 && d <= 2)) return .8;
+  }
+  return 0;
+}
+
+function resolveProduct(query, pool){
+  const qn = norm(query), qc = compact(query);
+  if (!qn) return {status: 'none', options: []};
+  const byCode = pool.filter(p => p.code && compact(p.code) === qc);
+  if (byCode.length === 1) return {status: 'ok', p: byCode[0], how: 'code'};
+  if (byCode.length > 1) return {status: 'ambiguous', options: byCode.slice(0, 6)};
+  const exact = pool.filter(p => norm(p.name) === qn);
+  if (exact.length === 1) return {status: 'ok', p: exact[0], how: 'name'};
+  if (exact.length > 1) return {status: 'ambiguous', options: exact.slice(0, 6)};
+
+  const qt = tokens(query);
+  if (!qt.length) return {status: 'none', options: []};
+  const scored = [];
+  for (const p of pool){
+    const nt = tokens(p.name);
+    if (!nt.length) continue;
+    let sum = 0, matched = 0, full = true;
+    for (const q of qt){
+      let best = 0;
+      for (const n of nt){ const w = tokMatch(q, n); if (w > best) best = w; if (best === 1) break; }
+      sum += best;
+      if (best > 0) matched++;
+      if (best < .9) full = false;
+    }
+    if (!matched) continue;
+    scored.push({p, frac: sum / qt.length, cov: matched / nt.length, full});
+  }
+  const full = scored.filter(s => s.full).sort((a, b) => b.cov - a.cov);
+  if (full.length === 1) return {status: 'ok', p: full[0].p, how: 'name'};
+  if (full.length > 1){
+    if (full[0].cov - full[1].cov >= .3) return {status: 'ok', p: full[0].p, how: 'name'};
+    return {status: 'ambiguous', options: full.slice(0, 6).map(s => s.p), total: full.length};
+  }
+  const partial = scored.filter(s => s.frac >= .5).sort((a, b) => b.frac - a.frac || b.cov - a.cov);
+  if (partial.length) return {status: 'fuzzy', options: partial.slice(0, 6).map(s => s.p)};
+  return {status: 'none', options: []};
+}
+
+/* ---------- Interpretación de frases con Área (Tienda / Galpón), Ubicación y Transferencias ---------- */
+const NUMW = {un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,
+  trece:13,catorce:14,quince:15,veinte:20,treinta:30,cuarenta:40,cincuenta:50,cien:100};
+const OUT_V = ['vendi','vendio','vendieron','vendimos','vendido','vendidos','vendida','vendidas','vender','vendo','venta','ventas',
+  'salio','salieron','salida','salidas','descuenta','descuenten','descontar','resta','restar','restale','quita','quitar','quito',
+  'quitaron','saque','sacamos','sacaron','retire','retiraron','despache','despacharon','consumi','consumieron','gaste','gastamos',
+  'llevaron','llevo','egreso'];
+const IN_V = ['entro','entraron','entrada','entradas','llego','llegaron','suma','sumar','sumale','sumo','agrega','agregar','agregale',
+  'agregaron','anade','anadir','anadi','anadieron','repuse','repusimos','repusieron','reponer','repone','reposicion','recibi',
+  'recibimos','recibieron','ingresaron','ingrese','ingresa','ingresar','ingreso','compre','compramos','compraron','surti','surtieron',
+  'aumenta','aumentar','incrementa'];
+const OUT_SET = new Set(OUT_V);
+const VERB_RE = new RegExp('\\b(' + OUT_V.concat(IN_V).join('|') + ')\\b', 'g');
+const TRF_RE = /\b(transferir|transfiero|transfiere|transferi|transferencia|trasladar|traslado|traslade|pasar|paso|pasa|pase|mover|muevo|mueve|movi|enviar\s+a|mandar\s+a|bajar\s+a|subir\s+a)\b/;
+const UNIT_RE = /^(cajas?|paquetes?|bolsas?|unidades?|und|uds?|botellas?|latas?|sacos?|bultos?|piezas?|potes?|kilos?|kgs?|litros?|lts?|frascos?|tarros?|sobres?|barras?)\s+(?:de\s+)?/;
+
+function extractDestination(n){
+  let area = null;
+  let location = null;
+  let cleaned = n;
+
+  const gMatch = cleaned.match(/\b(?:en\s+|al\s+|a\s+|del?\s+)?galpon(?:\s*(?:numero|nro|n|#)?\s*(1|2|3|uno|dos|tres))?\b/);
+  const dMatch = cleaned.match(/\b(?:en\s+|al\s+|a\s+|del?\s+)?(?:tienda\s+)?deposito(?:\s*(?:numero|nro|n|#)?\s*(1|2|3|uno|dos|tres))?\b/);
+  const tMatch = cleaned.match(/\b(?:en\s+|a\s+la\s+|a\s+|de\s+la\s+|de\s+)?tienda\b/);
+
+  if (gMatch){
+    area = 'galpon';
+    if (gMatch[1]) location = normalizeLocation(gMatch[1], 'galpon');
+    cleaned = cleaned.replace(gMatch[0], ' ');
+  } else if (dMatch){
+    area = 'tienda';
+    if (dMatch[1]) location = normalizeLocation(dMatch[1], 'tienda');
+    cleaned = cleaned.replace(dMatch[0], ' ');
+  } else if (tMatch){
+    area = 'tienda';
+    cleaned = cleaned.replace(tMatch[0], ' ');
+  }
+
+  cleaned = cleaned.replace(/\b(?:en|a|al|del|de)\s*(?=[:.,;]|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  return {area, location, cleaned};
+}
+
+function extractTransferEndpoints(n){
+  let fromArea = null, fromLoc = null, toArea = null, toLoc = null;
+  let cleaned = n.replace(TRF_RE, ' ');
+
+  const locToken = '(?:galpon(?:\\s*(?:numero|nro|n|#)?\\s*(?:1|2|3|uno|dos|tres))?|(?:tienda\\s+)?deposito(?:\\s*(?:numero|nro|n|#)?\\s*(?:1|2|3|uno|dos|tres))?|tienda)';
+  const pairRe = new RegExp('\\b(?:de(?:l)?|desde)\\s+(' + locToken + ')\\s+(?:a(?:l)?|hacia|para)\\s+(' + locToken + ')\\b');
+  const pairM = cleaned.match(pairRe);
+
+  const parseLocToken = tok => {
+    if (/galpon/.test(tok)){
+      const numM = tok.match(/(1|2|3|uno|dos|tres)/);
+      return {area: 'galpon', location: numM ? normalizeLocation(numM[1], 'galpon') : null};
+    }
+    if (/deposito/.test(tok)){
+      const numM = tok.match(/(1|2|3|uno|dos|tres)/);
+      return {area: 'tienda', location: numM ? normalizeLocation(numM[1], 'tienda') : null};
+    }
+    return {area: 'tienda', location: null};
+  };
+
+  if (pairM){
+    const f = parseLocToken(pairM[1]);
+    const t = parseLocToken(pairM[2]);
+    fromArea = f.area; fromLoc = f.location;
+    toArea = t.area; toLoc = t.location;
+    cleaned = cleaned.replace(pairM[0], ' ');
+  } else {
+    const fromRe = new RegExp('\\b(?:de(?:l)?|desde)\\s+(' + locToken + ')\\b');
+    const toRe = new RegExp('\\b(?:a(?:l)?|hacia|para)\\s+(' + locToken + ')\\b');
+    const fm = cleaned.match(fromRe);
+    if (fm){
+      const f = parseLocToken(fm[1]);
+      fromArea = f.area; fromLoc = f.location;
+      cleaned = cleaned.replace(fm[0], ' ');
+    }
+    const tm = cleaned.match(toRe);
+    if (tm){
+      const t = parseLocToken(tm[1]);
+      toArea = t.area; toLoc = t.location;
+      cleaned = cleaned.replace(tm[0], ' ');
+    }
+  }
+
+  cleaned = cleaned.replace(/\s+/g, ' ').trim();
+  return {fromArea, fromLoc, toArea, toLoc, cleaned};
+}
+
+function segmentIntents(n){
+  const hits = [...n.matchAll(VERB_RE)].map(m => ({i: m.index, end: m.index + m[0].length, intent: OUT_SET.has(m[1]) ? 'out' : 'in'}));
+  if (!hits.length) return [{intent: null, text: n}];
+  const before = n.slice(0, hits[0].i);
+  const blank = t => !t.replace(/[\s,.;:]/g, '');
+  return hits.map((h, k) => {
+    const next = hits[k + 1];
+    let t = n.slice(h.end, next ? next.i : n.length);
+    if (k === 0){
+      if (blank(t)) t = before;
+      else if (!blank(before) && /\d/.test(before)) t = before + ' , ' + t;
+    }
+    return {intent: h.intent, text: t};
+  });
+}
+
+function parseChunk(raw){
+  let s = norm(raw).replace(/[¿?¡!]+/g, ' ').replace(/\s+/g, ' ').replace(/^[.,;:\s]+|[.,;:\s]+$/g, '').trim();
+  s = s.replace(/^(?:(?:de|del|al|los|las|el|la|unos|unas|que|pues|ok|otros|otras|mas)\s+)+/, '');
+  let qty = null, m;
+
+  if ((m = s.match(/^(\d+(?:\.\d+)?)\s*x\s+(.+)$/)) || (m = s.match(/^(\d+(?:\.\d+)?)\s+(.+)$/))){
+    qty = parseFloat(m[1]); s = m[2];
+  } else {
+    const w = s.split(' ');
+    if (w.length > 1 && NUMW[w[0]] !== undefined){ qty = NUMW[w[0]]; s = w.slice(1).join(' '); }
+  }
+
+  let mult = 1;
+  s = s.replace(/^docenas?\s+(?:de\s+)?/, () => { mult = 12; return ''; });
+  s = s.replace(UNIT_RE, '');
+  s = s.replace(/^(?:de|del|al|la|el|los|las)\s+/, '');
+  s = s.replace(/^(?:codigo|cod|sku|ref|referencia|item|articulo)(?:\s*[:#.]\s*|\s+)/, '');
+  s = s.replace(/^(?:de|del|la|el)\s+/, '');
+
+  if (qty === null && (m = s.match(/^([a-z0-9\-_.\/]+)\s*(?:x\s*)?(\d+(?:\.\d+)?)(?:\s+(?:bultos?|cajas?|unidades?|und|uds?|paquetes?))?$/)) && /[a-z]/i.test(m[1])){
+    s = m[1];
+    qty = parseFloat(m[2]);
+  }
+  if (qty === null && (m = s.match(/^(.*?)\s*x\s*(\d+(?:\.\d+)?)$/)) && m[1]){
+    qty = parseFloat(m[2]);
+    s = m[1];
+  }
+
+  s = s.replace(/\s+(unidades|unidad|und|uds?|bultos?|cajas?|paquetes?)$/, '').trim();
+  if (!s) return null;
+  if (qty === null) qty = 1;
+  qty = Math.round(qty * mult * 1000) / 1000;
+  if (!(qty > 0)) return null;
+  return {qty, query: s};
+}
+
+function splitItems(text){
+  let t = text.replace(/(\d),(\d)/g, '$1.$2');
+  t = t.replace(/\b(por favor|porfa|gracias|hoy|ayer|ahorita|ahora|tambien|ademas|ya|me|nos|se|fueron|fue|estan|salen|sale)\b/g, ' ');
+  return t.split(/\s*(?:,|;|\+|\n|\by\b|\be\b)\s*/).map(parseChunk).filter(Boolean);
+}
+
+function classify(text){
+  const n = norm(text);
+  if (!n) return {kind: 'unknown'};
+  if (/^(deshacer|deshaz|undo|anular|cancelar ultimo|cancela ultimo|me equivoque|revertir)/.test(n)) return {kind: 'undo'};
+  if (/^(ayuda|help|\?|como funciona|que puedo)/.test(n)) return {kind: 'help'};
+  if (/^(resumen|reporte|ventas de hoy|ventas hoy|que se vendio hoy)/.test(n)) return {kind: 'summary'};
+
+  if (TRF_RE.test(n)){
+    const ep = extractTransferEndpoints(n);
+    const items = splitItems(ep.cleaned);
+    if (items.length){
+      return {
+        kind: 'transfer',
+        items,
+        fromArea: ep.fromArea,
+        fromLoc: ep.fromLoc,
+        toArea: ep.toArea,
+        toLoc: ep.toLoc
+      };
+    }
+  }
+
+  const dest = extractDestination(n);
+  const workText = dest.cleaned;
+
+  const segs = segmentIntents(workText);
+  if (!segs.some(s => s.intent)){
+    const m = workText.match(/^(?:cuanto|cuantos|cuantas|cuanta|stock|hay|queda|quedan|existencia|disponible|tenemos|tengo)\b(.*)$/);
+    if (m){
+      let q = m[1].replace(/[?¿!¡.]/g, ' ').trim();
+      let prev;
+      do { prev = q; q = q.replace(/^(?:de|del|la|el|los|las|en|stock|inventario|hay|queda|quedan|tenemos|tengo|que|cuanto|cuantos|cuantas|cuanta|existencia|disponibles?)\s+/, ''); } while (q !== prev);
+      return {kind: 'lookup', query: q.trim(), area: dest.area, location: dest.location};
+    }
+
+    const pm = workText.match(/^(?:(?:codigo|codigos|cod|letra|prefijo|con\s+letra|con\s+codigo|por\s+letra)\s*[:#.\-]?\s*)?([a-z0-9][a-z0-9\-_]{0,11})$/);
+    if (pm && !NUMW[pm[1]]){
+      return {kind: 'codePrefix', prefix: pm[1], area: dest.area, location: dest.location};
+    }
+  }
+
+  const items = [];
+  segs.forEach(sg => splitItems(sg.text).forEach(it => items.push({intent: sg.intent, qty: it.qty, query: it.query})));
+  if (!segs.some(s => s.intent) && !/\d/.test(workText)) return {kind: 'unknown'};
+  return items.length ? {kind: 'move', items, area: dest.area, location: dest.location} : {kind: 'unknown'};
+}
+
+/* ---------- Números y tablas ---------- */
+function isNumeric(v){
+  if (typeof v === 'number') return isFinite(v);
+  const t = String(v == null ? '' : v).trim();
+  if (!t) return false;
+  return /^\s*[$€£]?\s*-?\d[\d.,]*\s*(?:[$€£]|bs\.?|usd|und|uds?|u|kg|kgs|l|lt|lts|bultos?|cajas?)?\s*$/i.test(t);
+}
+function parseNum(v){
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  let s = String(v == null ? '' : v).replace(/\b(und|uds?|unidades?|unidad|bultos?|cajas?|kg|kgs|l|lt|lts|bs\.?|usd)\b/gi, '').replace(/[^\d.,\-]/g, '');
+  if (!s || s === '-') return 0;
+  const hasC = s.includes(','), hasD = s.includes('.');
+  if (hasC && hasD){
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (hasC){
+    s = /^-?\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+  } else if (hasD){
+    if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  }
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+
+function parseCSV(text){
+  text = text.replace(/^\ufeff/, '');
+  const first = text.split(/\r?\n/).find(l => l.trim()) || '';
+  const cnt = {',': first.split(',').length, ';': first.split(';').length, '\t': first.split('\t').length};
+  const d = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){
+      if (c === '"'){ if (text[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === d){ row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r'){
+      if (c === '\r' && text[i+1] === '\n') i++;
+      row.push(cur); cur = ''; rows.push(row); row = [];
+    } else cur += c;
+  }
+  if (cur !== '' || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+
+const SYN = {
+  code: ['codigo','cod','sku','ref','referencia','item','barras','barcode','clave','id'],
+  name: ['producto','descripcion','nombre','articulo','detalle','mercancia','product','description','name','insumo'],
+  location: ['ubicacion','deposito','galpon','almacen','bodega','sucursal','tienda','zona','pasillo','estante','lugar'],
+  qty: ['cantidad','existencia','stock','inventario','qty','unidades','disponible','saldo','cant','und','bultos','cajas'],
+  price: ['precio','costo','pvp','unitario','price','cost','valor','venta']
+};
+const ALLSYN = [].concat(SYN.code, SYN.name, SYN.location, SYN.qty, SYN.price);
+const synHit = (h, s) => h === s || (s.length >= 3 && h.includes(s));
+
+function numCols(rows){ let n = 0; rows.slice(0, 80).forEach(r => { if (r.length > n) n = r.length; }); return n; }
+
+function detectHeader(rows){
+  let best = 0, bi = -1;
+  for (let i = 0; i < Math.min(rows.length, 25); i++){
+    const sc = rows[i].filter(c => { const h = norm(c); return h && !isNumeric(h) && ALLSYN.some(s => synHit(h, s)); }).length;
+    if (sc > best){ best = sc; bi = i; }
+  }
+  if (best >= 1) return bi + 1;
+  const r = rows[0];
+  return r && r.some(c => String(c).trim()) && r.every(c => c === '' || !isNumeric(c)) ? 1 : 0;
+}
+
+function guessMap(rows, header){
+  const map = {code: -1, name: -1, location: -1, qty: -1, price: -1};
+  const ncol = numCols(rows), used = new Set();
+  const hdr = header > 0 ? (rows[header - 1] || []).map(norm) : [];
+  const pick = field => {
+    for (const syn of SYN[field]){
+      for (let i = 0; i < ncol; i++){
+        if (used.has(i)) continue;
+        const h = hdr[i] || '';
+        if (!h || !synHit(h, syn)) continue;
+        if (field === 'price' && /total/.test(h)) continue;
+        used.add(i); return i;
+      }
+    }
+    return -1;
+  };
+  ['code', 'name', 'location', 'qty', 'price'].forEach(f => { map[f] = pick(f); });
+  const data = rows.slice(header, header + 40);
+  const stats = i => { let nu = 0, tx = 0; data.forEach(r => { const v = r[i]; if (v === '' || v == null) return; isNumeric(v) ? nu++ : tx++; }); return {nu, tx}; };
+  if (map.name < 0){
+    let bi = -1, bs = 0;
+    for (let i = 0; i < ncol; i++){ if (used.has(i)) continue; const s = stats(i); if (s.tx > bs){ bs = s.tx; bi = i; } }
+    if (bi >= 0){ map.name = bi; used.add(bi); }
+  }
+  if (map.qty < 0){
+    let bi = -1, bs = 0;
+    for (let i = 0; i < ncol; i++){ if (used.has(i)) continue; const s = stats(i); if (s.nu > bs){ bs = s.nu; bi = i; } }
+    if (bi >= 0){ map.qty = bi; used.add(bi); }
+  }
+  return map;
+}
+
+/* ---------- Texto de PDF → ítems ---------- */
+const NUMCELL = /^[$€£]?\s*-?\d[\d.,]*\s*(?:[$€£]|bs\.?|usd|und|uds?|u|bultos?|cajas?)?$/i;
+const looksCode = s => /^[A-Za-z0-9][A-Za-z0-9\-_.\/]{0,18}$/.test(s) && /\d/.test(s);
+
+function parseLines(text, defaultLoc){
+  const out = [];
+  const HW = ['codigo','producto','descripcion','cantidad','stock','precio','total','pagina','fecha','inventario','subtotal','iva','item','existencia','ubicacion','deposito','galpon'];
+  for (const raw of text.split(/\r?\n/)){
+    const line = raw.trim();
+    if (!line || /^[-=_.*]{3,}$/.test(line)) continue;
+    const lw = norm(line).split(/[^a-z]+/).filter(Boolean);
+    if (lw.length >= 2 && lw.filter(w => HW.includes(w)).length >= 2) continue;
+
+    let parts = line.split(/\t+|\s{2,}|\s*\|\s*/).map(s => s.trim()).filter(Boolean);
+    if (parts.length < 2){
+      const m = line.match(/^(?:([A-Za-z0-9\-_.\/]+)\s+)?(.+?)\s+(\d[\d.,]*)(?:\s+[$€£]?\s*(\d[\d.,]*))?$/);
+      if (m && /[a-zA-Z]{2,}/.test(m[2])){
+        parts = [m[1], m[2], m[3], m[4]].filter(Boolean);
+      }
+    }
+    if (parts.length < 2) continue;
+
+    let code = '', rest = parts.slice();
+    if (looksCode(rest[0]) && rest.length >= 2 && !NUMCELL.test(rest[1])){
+      code = rest.shift();
+    }
+    const nums = [];
+    while (rest.length > 1 && NUMCELL.test(rest[rest.length - 1])) nums.unshift(parseNum(rest.pop()));
+    while (rest.length > 1 && NUMCELL.test(rest[0]) && !code) nums.unshift(parseNum(rest.shift()));
+    const name = rest.join(' ').trim();
+    if (!name || NUMCELL.test(name)) continue;
+
+    let qty = nums.length >= 1 ? nums[0] : 0;
+    let price = nums.length >= 2 ? nums[1] : 0;
+    out.push({use: true, code, name, location: defaultLoc, qty, price});
+  }
+  return out;
+}
+
+/* ---------- OCR de Imagen ---------- */
+function groupWordsIntoRows(words){
+  if (!Array.isArray(words) || !words.length) return [];
+  const clean = words
+    .map(w => ({
+      text: String(w.text || '').trim(),
+      x0: w.bbox ? w.bbox.x0 : 0,
+      x1: w.bbox ? w.bbox.x1 : 0,
+      y0: w.bbox ? w.bbox.y0 : 0,
+      y1: w.bbox ? w.bbox.y1 : 0,
+      cy: w.bbox ? (w.bbox.y0 + w.bbox.y1) / 2 : 0,
+      h:  w.bbox ? Math.max(8, w.bbox.y1 - w.bbox.y0) : 14
+    }))
+    .filter(w => w.text.length > 0);
+
+  if (!clean.length) return [];
+  clean.sort((a, b) => a.cy - b.cy || a.x0 - b.x0);
+
+  const rows = [];
+  for (const w of clean){
+    let placed = false;
+    for (const r of rows){
+      const tol = Math.max(9, Math.min(r.avgH, w.h) * 0.6);
+      if (Math.abs(w.cy - r.cy) <= tol){
+        r.items.push(w);
+        r.cy = r.items.reduce((s, t) => s + t.cy, 0) / r.items.length;
+        r.avgH = r.items.reduce((s, t) => s + t.h, 0) / r.items.length;
+        placed = true;
+        break;
+      }
+    }
+    if (!placed){
+      rows.push({cy: w.cy, avgH: w.h, items: [w]});
+    }
+  }
+  rows.forEach(r => r.items.sort((a, b) => a.x0 - b.x0));
+  return rows;
+}
+
+function isLikelyCodeToken(tok){
+  const t = tok.replace(/^[#:\-|]+|[#:\-|]+$/g, '');
+  if (!t || t.length < 2 || t.length > 26) return false;
+  if (/^[A-Za-z0-9][A-Za-z0-9\-_.\/]{1,25}$/.test(t) && /[A-Za-z]/.test(t) && /\d/.test(t)) return true;
+  if (/^[A-Za-z]{1,4}[-_.]?\d{1,8}$/i.test(t)) return true;
+  if (/^[A-Z0-9][A-Z0-9\-_.\/]{1,14}$/.test(t) && t.length >= 2) return true;
+  return false;
+}
+
+function parseImageData(ocrData, defaultLoc){
+  const rows = groupWordsIntoRows(ocrData && ocrData.words);
+  const out = [];
+  const seenCodes = new Map();
+
+  for (const r of rows){
+    const tokens = r.items.map(it => it.text);
+    const lineText = tokens.join(' ').trim();
+    if (!lineText) continue;
+
+    const nLine = norm(lineText);
+    if (/^(foto|ref|referencia|descripcion|cantidad|precio|usd|qty|ctn|total|codigo|cod|sku|ubicacion)\b/.test(nLine) && !/\d{2,}/.test(nLine)){
+      continue;
+    }
+
+    let codeIdx = -1;
+    for (let i = 0; i < tokens.length; i++){
+      const cleanTok = tokens[i].replace(/^[#:\-|]+|[#:\-|]+$/g, '');
+      if (isLikelyCodeToken(cleanTok)){
+        codeIdx = i;
+        break;
+      }
+    }
+
+    if (codeIdx === -1){
+      for (let i = 0; i < Math.min(tokens.length, 3); i++){
+        const cleanTok = tokens[i].replace(/^[#:\-|]+|[#:\-|]+$/g, '');
+        if (/^\d{2,12}$/.test(cleanTok) && tokens.length >= 2){
+          codeIdx = i;
+          break;
+        }
+      }
+    }
+
+    if (codeIdx === -1) continue;
+
+    const code = tokens[codeIdx].replace(/^[#:\-|]+|[#:\-|]+$/g, '');
+    const otherTokens = tokens.filter((_, idx) => idx !== codeIdx);
+    const qtyCandidates = [];
+    const descParts = [];
+
+    for (let i = 0; i < otherTokens.length; i++){
+      const tk = otherTokens[i];
+      if (/^[$€£]/.test(tk)) continue;
+      if (/^\d+(?:[.,]\d+)?(kg|kgs|g|gr|l|lt|lts|ml|oz|cm|mm)$/i.test(tk)){
+        descParts.push(tk);
+        continue;
+      }
+      const numMatch = tk.match(/^(\d+(?:[.,]\d+)?)$/);
+      if (numMatch){
+        const nextTk = otherTokens[i + 1] || '';
+        if (/^(kg|kgs|g|gr|l|lt|lts|ml|oz)$/i.test(nextTk)){
+          descParts.push(tk + nextTk);
+          i++;
+        } else {
+          qtyCandidates.push(parseNum(numMatch[1]));
+        }
+      } else {
+        descParts.push(tk);
+      }
+    }
+
+    const qty = qtyCandidates.length ? qtyCandidates[qtyCandidates.length - 1] : 0;
+    const name = descParts.join(' ').replace(/\s+/g, ' ').trim();
+    const warn = qtyCandidates.length === 0 || qty <= 0;
+
+    const key = code.toLowerCase();
+    if (seenCodes.has(key)){
+      const prev = seenCodes.get(key);
+      if (!prev.name && name) prev.name = name;
+      if (!prev.qty && qty) prev.qty = qty;
+      continue;
+    }
+
+    const entry = {use: true, code, name, location: defaultLoc, qty, price: 0, warn};
+    seenCodes.set(key, entry);
+    out.push(entry);
+  }
+
+  if (!out.length && ocrData && ocrData.text){
+    for (const raw of ocrData.text.split(/\r?\n/)){
+      const parts = raw.trim().split(/\s+/);
+      const found = parts.find(p => isLikelyCodeToken(p));
+      if (found){
+        const code = found.replace(/^[#:\-|]+|[#:\-|]+$/g, '');
+        const nums = parts.map(p => p.match(/^\d+(?:[.,]\d+)?$/) ? parseNum(p) : null).filter(n => n !== null);
+        out.push({use: true, code, name: '', location: defaultLoc, qty: nums[nums.length - 1] ?? 0, price: 0, warn: nums.length === 0});
+      }
+    }
+  }
+
+  return out;
+}
+</script>
+
+<!-- ================= APLICACIÓN ================= -->
+<script>
+const STORE_KEY = 'invchat.v2';
+const LEGACY_STORE_KEY = 'invchat.v1';
+const AUTH_USER = 'admin';
+const AUTH_PASS = '13935';
+const UNLOCK_MS = 15 * 60 * 1000;
+
+const SAMPLE = [
+  {id:'1', area:'tienda', location:'Depósito 1', code:'LIQ-01', name:'CREMA Y CEPILLO PARA ZAPATOS', qty:600, price:4.00},
+  {id:'2', area:'tienda', location:'Depósito 1', code:'HROO1', name:'CESPED DE MASCOTAS', qty:210, price:21.00},
+  {id:'3', area:'tienda', location:'Depósito 2', code:'BL-LIM', name:'LIMPIADOR MULTIUSOS', qty:194, price:2.50},
+  {id:'4', area:'tienda', location:'Depósito 2', code:'HG-2', name:'HERRAMIENTA MULTI-USO', qty:76, price:5.00},
+  {id:'5', area:'tienda', location:'Depósito 3', code:'HG-3', name:'ORGANIZADOR HOGAR', qty:51, price:21.00},
+  {id:'6', area:'galpon', location:'Galpón 1', code:'LIQ-01', name:'CREMA Y CEPILLO PARA ZAPATOS', qty:45, price:0},
+  {id:'7', area:'galpon', location:'Galpón 2', code:'HROO1', name:'CESPED DE MASCOTAS', qty:30, price:0},
+  {id:'8', area:'galpon', location:'Galpón 3', code:'BL-LIM', name:'LIMPIADOR MULTIUSOS', qty:22, price:0}
+];
+
+let state = {
+  inv: [],
+  hist: [],
+  msgs: [],
+  cfg: {low: 5, cur: '$', csvFmt: 'semi'}
+};
+let ui = {
+  area: 'tienda',     // 'tienda' | 'galpon'
+  subLoc: 'all',      // 'all' | 'Depósito 1' | ... | 'Galpón 1' | ...
+  filter: 'all',
+  q: '',
+  sort: 'code',
+  dir: 1,
+  tab: 'inv',
+  metric: 'units'
+};
+let pendingImp = null;
+let unlockedUntil = 0;
+let authCallback = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const fmtN = n => Number(n || 0).toLocaleString('es', {maximumFractionDigits: 3});
+const fmtM = n => state.cfg.cur + Number(n || 0).toLocaleString('es', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+function isUnlocked(){ return Date.now() < unlockedUntil; }
+
+function updateLockUI(){
+  const btn = $('btnLock');
+  const open = isUnlocked();
+  btn.textContent = open ? `🔓 ${AUTH_USER}` : '🔒 Bloqueado';
+  btn.classList.toggle('unlocked', open);
+  btn.classList.toggle('locked', !open);
+}
+setInterval(updateLockUI, 5000);
+
+function requireAuth(actionFn, reasonText){
+  if (isUnlocked()){
+    unlockedUntil = Date.now() + UNLOCK_MS;
+    if (actionFn) actionFn();
+    return;
+  }
+  authCallback = actionFn || null;
+  $('authDesc').textContent = reasonText || 'Ingresa usuario y clave para modificar el inventario.';
+  $('authUser').value = '';
+  $('authPass').value = '';
+  $('authErr').hidden = true;
+  $('dlgAuth').showModal();
+  setTimeout(() => $('authUser').focus(), 40);
+}
+
+$('authX').onclick = $('authCancel').onclick = () => {
+  authCallback = null;
+  $('dlgAuth').close();
+};
+
+$('authForm').onsubmit = e => {
+  e.preventDefault();
+  const u = $('authUser').value.trim();
+  const p = $('authPass').value.trim();
+  if (u === AUTH_USER && p === AUTH_PASS){
+    unlockedUntil = Date.now() + UNLOCK_MS;
+    updateLockUI();
+    $('dlgAuth').close();
+    const cb = authCallback;
+    authCallback = null;
+    if (cb) cb();
+  } else {
+    $('authErr').textContent = 'Usuario o clave incorrectos.';
+    $('authErr').hidden = false;
+    $('authPass').select();
+  }
+};
+
+$('btnLock').onclick = () => {
+  if (isUnlocked()){
+    unlockedUntil = 0;
+    updateLockUI();
+    toast('Sesión bloqueada');
+  } else {
+    requireAuth(() => toast(`Sesión iniciada como ${AUTH_USER}`));
+  }
+};
+
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+}
+function load(seedWelcome = true){
+  try {
+    const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(LEGACY_STORE_KEY);
+    if (raw){
+      const parsed = JSON.parse(raw);
+      state = Object.assign({inv:[], hist:[], msgs:[], cfg:{low:5, cur:'$', csvFmt:'semi'}}, parsed);
+      state.cfg = Object.assign({low:5, cur:'$', csvFmt:'semi'}, state.cfg);
+      state.inv = (state.inv || []).map(p => ({
+        id: p.id || uid(),
+        area: p.area === 'galpon' ? 'galpon' : 'tienda',
+        location: p.location || (p.area === 'galpon' ? 'Galpón 1' : 'Depósito 1'),
+        code: p.code || '',
+        name: p.name || '',
+        qty: Number(p.qty) || 0,
+        price: Number(p.price) || 0
+      }));
+    }
+  } catch(e){}
+  if (seedWelcome && !state.msgs.length){
+    state.msgs.push({
+      who: 'bot',
+      html: 'Listo. Puedes indicar el destino o transferir en el chat:<br>• <i>"ingreso a tienda deposito 2: LIQ-01 10, BL-LIM 5"</i><br>• <i>"ingresaron 12 bultos de LIQ-01 en galpon 1"</i><br>• <i>"transferir 5 LIQ-01 de galpon 1 a tienda deposito 1"</i>',
+      options: null,
+      resolved: false
+    });
+  }
+}
+
+let toastT;
+function toast(msg){
+  const el = $('toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2800);
+}
+
+function nowStr(){
+  const d = new Date();
+  return d.toLocaleDateString('es', {day:'2-digit', month:'2-digit', year:'2-digit'}) + ' ' +
+         d.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'});
+}
+
+/* ---------- Transferencias entre Galpón y Tienda ---------- */
+function executeTransfer(srcProd, toArea, toLoc, qty, batchId, srcLabel = 'Transferencia'){
+  const cleanQty = Math.round((Number(qty) || 0) * 1000) / 1000;
+  applyMove(srcProd, 'out', cleanQty, batchId, srcLabel);
+
+  let destProd = state.inv.find(p =>
+    p.area === toArea &&
+    p.location === toLoc &&
+    ((srcProd.code && compact(p.code) === compact(srcProd.code)) || norm(p.name) === norm(srcProd.name))
+  );
+
+  if (!destProd){
+    const sameCodeWithPrice = state.inv.find(p => p.area === 'tienda' && srcProd.code && compact(p.code) === compact(srcProd.code) && p.price > 0);
+    destProd = {
+      id: uid(),
+      area: toArea,
+      location: toLoc,
+      code: srcProd.code,
+      name: srcProd.name,
+      qty: 0,
+      price: toArea === 'tienda' ? (srcProd.price || (sameCodeWithPrice ? sameCodeWithPrice.price : 0)) : 0
+    };
+    state.inv.push(destProd);
+  }
+
+  const destAfter = applyMove(destProd, 'in', cleanQty, batchId, srcLabel);
+  return {srcAfter: srcProd.qty, destProd, destAfter};
+}
+
+function processTransferItems(items, fromArea, fromLoc, toArea, toLoc){
+  const batchId = uid();
+  const lines = [];
+  const pendingChoices = [];
+
+  const effFromArea = fromArea || 'galpon';
+  const effToArea = toArea || (effFromArea === 'galpon' ? 'tienda' : 'galpon');
+  const effToLoc = toLoc || (effToArea === 'galpon' ? 'Galpón 1' : 'Depósito 1');
+
+  for (const it of items){
+    const pool = state.inv.filter(p => p.area === effFromArea && (!fromLoc || p.location === fromLoc));
+    const r = resolveProduct(it.query, pool);
+    const fromAreaLbl = effFromArea === 'galpon' ? 'Galpón' : 'Tienda';
+    const toAreaLbl = effToArea === 'galpon' ? 'Galpón' : 'Tienda';
+
+    if (r.status === 'ok'){
+      const p = r.p;
+      if (p.location === effToLoc && p.area === effToArea){
+        lines.push(`<span class="tag warn">Aviso</span> <b>${esc(p.code || p.name)}</b> ya está en ${toAreaLbl} · ${esc(effToLoc)}.`);
+        continue;
+      }
+      if (p.qty < it.qty){
+        pendingChoices.push({
+          msg: `<span class="tag warn">Stock insuficiente</span> En <b>${fromAreaLbl} · ${esc(p.location)}</b> hay <b>${fmtN(p.qty)}</b> de <b>${esc(p.code || p.name)}</b> (pediste transferir ${fmtN(it.qty)} a ${toAreaLbl} · ${esc(effToLoc)}).`,
+          options: [
+            ...(p.qty > 0 ? [{label: `Transferir los ${fmtN(p.qty)} disponibles`, action: 'transfer', srcProdId: p.id, toArea: effToArea, toLoc: effToLoc, qty: p.qty}] : []),
+            {label: `Transferir ${fmtN(it.qty)} de todos modos`, action: 'transfer', srcProdId: p.id, toArea: effToArea, toLoc: effToLoc, qty: it.qty},
+            {label: 'Cancelar', ghost: true, action: 'skip'}
+          ]
+        });
+      } else {
+        const res = executeTransfer(p, effToArea, effToLoc, it.qty, batchId);
+        lines.push(`<span class="tag trf">⇄ ${fmtN(it.qty)}</span> <b>${esc(p.code ? p.code + ' · ' : '')}${esc(p.name)}</b><br>&nbsp;&nbsp;De <b>${fromAreaLbl} · ${esc(p.location)}</b> (queda: ${fmtN(res.srcAfter)}) → A <b>${toAreaLbl} · ${esc(effToLoc)}</b> (nuevo stock: <b>${fmtN(res.destAfter)}</b>)`);
+      }
+    } else if (r.options && r.options.length){
+      const opts = r.options.map(p => ({
+        label: `Desde ${p.area === 'galpon' ? 'Galpón' : 'Tienda'} · ${p.location} | ${p.code ? p.code + ' · ' : ''}${p.name} (disp: ${fmtN(p.qty)})`,
+        action: 'transfer', srcProdId: p.id, toArea: effToArea, toLoc: effToLoc, qty: it.qty
+      }));
+      opts.push({label: 'Cancelar', ghost: true, action: 'skip'});
+      pendingChoices.push({
+        msg: `Para transferir <b>${fmtN(it.qty)}</b> de "<b>${esc(it.query)}</b>" hacia <b>${toAreaLbl} · ${esc(effToLoc)}</b>, elige el origen:`,
+        options: opts
+      });
+    } else {
+      lines.push(`<span class="tag warn">No hallado</span> No encontré "<b>${esc(it.query)}</b>" en ${fromAreaLbl}${fromLoc ? ` (${esc(fromLoc)})` : ''}.`);
+    }
+  }
+
+  save(); render();
+  if (lines.length) botSay(lines.join('<br>'));
+  pendingChoices.forEach(pc => botSay(pc.msg, pc.options));
+}
+
+/* Modal de Transferencia Rápida */
+function refreshTransferModal(){
+  const fromArea = $('trfFromArea').value;
+  const toArea = $('trfToArea').value;
+  const fromLocs = fromArea === 'galpon' ? GALPON_LOCS : TIENDA_LOCS;
+  const toLocs = toArea === 'galpon' ? GALPON_LOCS : TIENDA_LOCS;
+
+  const prevFromLoc = $('trfFromLoc').value;
+  $('trfFromLoc').innerHTML = fromLocs.map(l => `<option value="${esc(l)}" ${l === prevFromLoc ? 'selected' : ''}>${esc(l)}</option>`).join('');
+
+  const prevToLoc = $('trfToLoc').value;
+  $('trfToLoc').innerHTML = toLocs.map(l => `<option value="${esc(l)}" ${l === prevToLoc ? 'selected' : ''}>${esc(l)}</option>`).join('');
+
+  const selFromLoc = $('trfFromLoc').value;
+  const prods = state.inv.filter(p => p.area === fromArea && p.location === selFromLoc);
+  $('trfProd').innerHTML = prods.length
+    ? prods.map(p => `<option value="${esc(p.id)}">${esc(p.code)} · ${esc(p.name)} (disponible: ${fmtN(p.qty)})</option>`).join('')
+    : '<option value="">— No hay ítems en esta ubicación —</option>';
+  $('trfErr').hidden = true;
+}
+
+function openTransferModal(){
+  $('trfFromArea').value = ui.area;
+  $('trfToArea').value = ui.area === 'galpon' ? 'tienda' : 'galpon';
+  refreshTransferModal();
+  if (ui.subLoc !== 'all'){
+    const locs = ui.area === 'galpon' ? GALPON_LOCS : TIENDA_LOCS;
+    if (locs.includes(ui.subLoc)){
+      $('trfFromLoc').value = ui.subLoc;
+      refreshTransferModal();
+    }
+  }
+  $('trfQty').value = 1;
+  $('dlgTransfer').showModal();
+}
+
+$('trfFromArea').onchange = () => {
+  $('trfToArea').value = $('trfFromArea').value === 'galpon' ? 'tienda' : 'galpon';
+  refreshTransferModal();
+};
+$('trfToArea').onchange = refreshTransferModal;
+$('trfFromLoc').onchange = refreshTransferModal;
+$('trfX').onclick = $('trfCancel').onclick = () => $('dlgTransfer').close();
+
+$('trfForm').onsubmit = e => {
+  e.preventDefault();
+  const srcId = $('trfProd').value;
+  const toArea = $('trfToArea').value;
+  const toLoc = $('trfToLoc').value;
+  const qty = parseNum($('trfQty').value);
+  const srcProd = state.inv.find(p => p.id === srcId);
+
+  if (!srcProd){
+    $('trfErr').textContent = 'Selecciona un producto válido en el origen.';
+    $('trfErr').hidden = false;
+    return;
+  }
+  if (srcProd.area === toArea && srcProd.location === toLoc){
+    $('trfErr').textContent = 'El origen y el destino no pueden ser iguales.';
+    $('trfErr').hidden = false;
+    return;
+  }
+  if (!(qty > 0)){
+    $('trfErr').textContent = 'Ingresa una cantidad mayor a 0.';
+    $('trfErr').hidden = false;
+    return;
+  }
+  if (qty > srcProd.qty){
+    $('trfErr').textContent = `Stock insuficiente en origen (disponible: ${fmtN(srcProd.qty)}).`;
+    $('trfErr').hidden = false;
+    return;
+  }
+
+  const batchId = uid();
+  const res = executeTransfer(srcProd, toArea, toLoc, qty, batchId);
+  const fromLbl = srcProd.area === 'galpon' ? 'Galpón' : 'Tienda';
+  const toLbl = toArea === 'galpon' ? 'Galpón' : 'Tienda';
+  $('dlgTransfer').close();
+  save(); render();
+  botSay(`<span class="tag trf">⇄ ${fmtN(qty)}</span> <b>${esc(srcProd.code)} · ${esc(srcProd.name)}</b><br>&nbsp;&nbsp;De <b>${fromLbl} · ${esc(srcProd.location)}</b> (queda: ${fmtN(res.srcAfter)}) → A <b>${toLbl} · ${esc(toLoc)}</b> (nuevo stock: <b>${fmtN(res.destAfter)}</b>)`);
+  toast('Transferencia realizada');
+};
+
+/* ---------- Resumen Detallado (Fechas de Ingreso y Salida) ---------- */
+function buildDetailedSummaryRows(areaFilter = 'all'){
+  const filteredInv = state.inv.filter(p => areaFilter === 'all' || p.area === areaFilter);
+  return filteredInv.map(p => {
+    const moves = state.hist.filter(h => !h.undone && (
+      h.prodId === p.id ||
+      ((h.area || 'tienda') === p.area && (h.location || '') === p.location && compact(h.code) === compact(p.code))
+    ));
+    const ins = moves.filter(m => m.type === 'in');
+    const outs = moves.filter(m => m.type === 'out');
+
+    const totalIn = ins.reduce((s, m) => s + (Number(m.qty) || 0), 0);
+    const totalOut = outs.reduce((s, m) => s + (Number(m.qty) || 0), 0);
+    const lastInDate = ins.length ? ins[ins.length - 1].ts : '—';
+    const lastOutDate = outs.length ? outs[outs.length - 1].ts : '—';
+    const price = p.area === 'tienda' ? (Number(p.price) || 0) : 0;
+    const value = p.area === 'tienda' ? Math.round((Number(p.qty) || 0) * price * 100) / 100 : 0;
+
+    return {
+      areaLabel: p.area === 'tienda' ? 'Tienda' : 'Galpón',
+      area: p.area,
+      location: p.location,
+      code: p.code,
+      name: p.name,
+      qty: Number(p.qty) || 0,
+      totalIn: Math.round(totalIn * 1000) / 1000,
+      lastInDate,
+      totalOut: Math.round(totalOut * 1000) / 1000,
+      lastOutDate,
+      price,
+      value
+    };
+  });
+}
+
+function renderDetailedSummary(){
+  const areaFilter = $('sumAreaFilter').value;
+  const rows = buildDetailedSummaryRows(areaFilter);
+  $('sumInfo').textContent = `${rows.length} registros detallados`;
+
+  if (!rows.length){
+    $('summaryBody').innerHTML = '<tr><td colspan="11" class="center muted" style="padding:28px">No hay registros para resumir en esta selección.</td></tr>';
+    return;
+  }
+
+  $('summaryBody').innerHTML = rows.map(r => `<tr>
+    <td><span class="pill ${r.area === 'tienda' ? 'area-t' : 'area-g'}">${r.areaLabel}</span></td>
+    <td>${esc(r.location)}</td>
+    <td><b>${esc(r.code)}</b></td>
+    <td>${esc(r.name)}</td>
+    <td class="num"><b>${fmtN(r.qty)}</b></td>
+    <td class="num">${fmtN(r.totalIn)}</td>
+    <td><small>${esc(r.lastInDate)}</small></td>
+    <td class="num">${fmtN(r.totalOut)}</td>
+    <td><small>${esc(r.lastOutDate)}</small></td>
+    <td class="num">${r.area === 'tienda' ? fmtM(r.price) : '—'}</td>
+    <td class="num">${r.area === 'tienda' ? fmtM(r.value) : '—'}</td>
+  </tr>`).join('');
+}
+
+function downloadDetailedSummaryCSV(){
+  const areaFilter = $('sumAreaFilter') ? $('sumAreaFilter').value : 'all';
+  const rows = buildDetailedSummaryRows(areaFilter);
+  if (!rows.length){ toast('No hay datos para descargar en el resumen'); return; }
+
+  const header = [
+    'Area', 'Ubicacion_Deposito', 'Codigo', 'Descripcion',
+    'Stock_Actual', 'Total_Ingresado', 'Fecha_Ultimo_Ingreso',
+    'Total_Salido', 'Fecha_Ultima_Salida', 'Precio_Unitario', 'Valor_Stock'
+  ];
+  const data = rows.map(r => [
+    r.areaLabel, r.location, r.code, r.name,
+    r.qty, r.totalIn, r.lastInDate,
+    r.totalOut, r.lastOutDate,
+    r.area === 'tienda' ? r.price : '',
+    r.area === 'tienda' ? r.value : ''
+  ]);
+  exportCSV([header, ...data], `resumen_detallado_${new Date().toISOString().slice(0,10)}.csv`);
+  toast('Resumen detallado descargado');
+}
+
+/* ---------- Gráfica de ventas ---------- */
+function getSalesAnalytics(){
+  const byDay = new Map();
+  const byProd = new Map();
+  let totalUnits = 0, totalAmount = 0, salesCount = 0;
+
+  for (const h of state.hist){
+    if (h.undone || h.type !== 'out' || h.src === 'Transferencia') continue;
+    const qty = Number(h.qty) || 0;
+    const prod = state.inv.find(p => p.id === h.prodId) ||
+                 state.inv.find(p => p.area === 'tienda' && p.code && h.code && compact(p.code) === compact(h.code));
+    const price = prod ? (Number(prod.price) || 0) : 0;
+    const amount = qty * price;
+    const day = (h.ts || '').split(' ')[0] || 'Hoy';
+
+    salesCount++;
+    totalUnits += qty;
+    totalAmount += amount;
+
+    const dEntry = byDay.get(day) || {day, units: 0, amount: 0};
+    dEntry.units = Math.round((dEntry.units + qty) * 1000) / 1000;
+    dEntry.amount = Math.round((dEntry.amount + amount) * 100) / 100;
+    byDay.set(day, dEntry);
+
+    const pKey = compact(h.code || h.name);
+    const pEntry = byProd.get(pKey) || {code: h.code || '', name: h.name || 'Producto', units: 0, amount: 0};
+    pEntry.units = Math.round((pEntry.units + qty) * 1000) / 1000;
+    pEntry.amount = Math.round((pEntry.amount + amount) * 100) / 100;
+    byProd.set(pKey, pEntry);
+  }
+
+  const days = [...byDay.values()];
+  const topProducts = [...byProd.values()].sort((a, b) =>
+    ui.metric === 'amount' ? (b.amount - a.amount || b.units - a.units) : (b.units - a.units || b.amount - a.amount)
+  ).slice(0, 6);
+
+  return {days, topProducts, totalUnits, totalAmount, salesCount};
+}
+
+function renderSalesChart(){
+  const data = getSalesAnalytics();
+  $('salesSummary').innerHTML = `
+    <span>Salidas: <b>${fmtN(data.salesCount)}</b></span>
+    <span>Unidades vendidas: <b>${fmtN(data.totalUnits)}</b></span>
+    <span>Monto estimado: <b>${fmtM(data.totalAmount)}</b></span>
+  `;
+
+  const canvas = $('salesCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const cssW = Math.max(300, rect.width || 760);
+  const cssH = 250;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const styles = getComputedStyle(document.body);
+  const ink = styles.getPropertyValue('--ink').trim() || '#18212f';
+  const muted = styles.getPropertyValue('--muted').trim() || '#6a7587';
+  const line = styles.getPropertyValue('--line').trim() || '#e3e7ee';
+  const accent = styles.getPropertyValue('--accent').trim() || '#2563eb';
+
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  if (!data.days.length){
+    ctx.fillStyle = muted;
+    ctx.font = '14px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Aún no hay salidas/ventas registradas para graficar.', cssW / 2, cssH / 2);
+  } else {
+    const padL = 52, padR = 18, padT = 20, padB = 38;
+    const plotW = Math.max(60, cssW - padL - padR);
+    const plotH = Math.max(60, cssH - padT - padB);
+    const vals = data.days.map(d => ui.metric === 'amount' ? d.amount : d.units);
+    const maxV = Math.max(...vals, 1);
+
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1;
+    ctx.fillStyle = muted;
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+
+    for (let g = 0; g <= 4; g++){
+      const ratio = g / 4;
+      const y = padT + plotH * (1 - ratio);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.stroke();
+
+      const tickVal = maxV * ratio;
+      const lbl = ui.metric === 'amount'
+        ? state.cfg.cur + tickVal.toLocaleString('es', {maximumFractionDigits: 0})
+        : fmtN(Math.round(tickVal * 10) / 10);
+      ctx.fillText(lbl, padL - 8, y + 4);
+    }
+
+    const n = data.days.length;
+    const slotW = plotW / n;
+    const barW = Math.min(48, Math.max(14, slotW * 0.55));
+
+    ctx.textAlign = 'center';
+    data.days.forEach((d, idx) => {
+      const val = ui.metric === 'amount' ? d.amount : d.units;
+      const bh = (val / maxV) * plotH;
+      const x = padL + idx * slotW + (slotW - barW) / 2;
+      const y = padT + plotH - bh;
+
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, barW, bh, [6, 6, 0, 0]);
+      else ctx.rect(x, y, barW, bh);
+      ctx.fill();
+
+      ctx.fillStyle = ink;
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.fillText(ui.metric === 'amount' ? fmtM(val) : fmtN(val), x + barW / 2, Math.max(12, y - 5));
+
+      ctx.fillStyle = muted;
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.fillText(d.day, x + barW / 2, padT + plotH + 16);
+    });
+  }
+
+  if (!data.topProducts.length){
+    $('topSalesList').innerHTML = '<div class="muted" style="padding:10px 0">Sin productos vendidos aún.</div>';
+  } else {
+    const maxP = Math.max(...data.topProducts.map(p => ui.metric === 'amount' ? p.amount : p.units), 1);
+    $('topSalesList').innerHTML = data.topProducts.map(p => {
+      const val = ui.metric === 'amount' ? p.amount : p.units;
+      const pct = Math.min(100, Math.round((val / maxP) * 100));
+      return `<div class="top-row">
+        <div>${p.code ? `<b>${esc(p.code)}</b> · ` : ''}${esc(p.name)}</div>
+        <div class="meter"><i style="width:${pct}%"></i></div>
+        <div><b>${ui.metric === 'amount' ? fmtM(p.amount) : fmtN(p.units) + ' und.'}</b></div>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ---------- Render Principal ---------- */
+function statusOf(qty){
+  if (qty <= 0) return 'out';
+  if (qty <= state.cfg.low) return 'low';
+  return 'ok';
+}
+
+function renderSubLocPills(){
+  const locs = ui.area === 'tienda' ? TIENDA_LOCS : GALPON_LOCS;
+  const allLabel = ui.area === 'tienda' ? 'Todos los depósitos' : 'Todos los galpones';
+  $('subLocs').innerHTML = [
+    `<button data-subloc="all" class="${ui.subLoc === 'all' ? 'on' : ''}">${allLabel}</button>`,
+    ...locs.map(l => `<button data-subloc="${esc(l)}" class="${ui.subLoc === l ? 'on' : ''}">${esc(l)}</button>`)
+  ].join('');
+}
+
+function render(){
+  updateLockUI();
+  $('setLow').value = state.cfg.low;
+  $('setCur').value = state.cfg.cur;
+  $('csvFmt').value = state.cfg.csvFmt;
+
+  $('areaSwitch').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.area === ui.area));
+  renderSubLocPills();
+  $('curWrap').hidden = ui.area !== 'tienda';
+
+  const areaItems = state.inv.filter(p => p.area === ui.area);
+  const subFiltered = areaItems.filter(p => ui.subLoc === 'all' || p.location === ui.subLoc);
+
+  const totalProd = subFiltered.length;
+  const totalUnits = subFiltered.reduce((s, p) => s + (Number(p.qty) || 0), 0);
+  const totalVal = subFiltered.reduce((s, p) => s + (Number(p.qty) || 0) * (Number(p.price) || 0), 0);
+  const lowCnt = subFiltered.filter(p => p.qty > 0 && p.qty <= state.cfg.low).length;
+  const outCnt = subFiltered.filter(p => p.qty <= 0).length;
+
+  $('kProdLbl').textContent = ui.area === 'tienda' ? 'Referencias Tienda' : 'Referencias Galpón';
+  $('kProd').textContent = fmtN(totalProd);
+  $('kProdSub').textContent = ui.subLoc === 'all' ? (ui.area === 'tienda' ? 'en los 3 depósitos' : 'en los 3 galpones') : ui.subLoc;
+
+  $('kUnitsLbl').textContent = ui.area === 'tienda' ? 'Unidades Tienda' : 'Cantidad Galpón';
+  $('kUnits').textContent = fmtN(totalUnits);
+  $('kUnitsSub').textContent = ui.area === 'tienda' ? 'unidades en tienda' : 'bultos / cajas / und.';
+
+  $('kValLbl').textContent = ui.area === 'tienda' ? 'Valor en Tienda' : 'Ubicaciones Activas';
+  $('kVal').textContent = ui.area === 'tienda' ? fmtM(totalVal) : `${new Set(areaItems.map(x => x.location)).size} / 3`;
+  $('kValSub').textContent = ui.area === 'tienda' ? 'stock × precio' : 'galpones con mercancía';
+
+  $('kAlert').textContent = fmtN(lowCnt + outCnt);
+  $('kAlertSub').textContent = (lowCnt + outCnt) ? `${outCnt} agotado · ${lowCnt} bajo` : 'Todo en orden';
+  $('kAlertCard').classList.toggle('alert', (lowCnt + outCnt) > 0);
+
+  if (ui.area === 'tienda'){
+    $('invThead').innerHTML = `<tr>
+      <th data-sort="code">Código</th>
+      <th data-sort="name">Descripción</th>
+      <th data-sort="location">Depósito</th>
+      <th class="num" data-sort="qty">Stock</th>
+      <th class="num" data-sort="price">Precio</th>
+      <th class="num col-val" data-sort="value">Valor</th>
+      <th>Estado</th><th></th>
+    </tr>`;
+  } else {
+    $('invThead').innerHTML = `<tr>
+      <th data-sort="code">Código</th>
+      <th data-sort="name">Descripción</th>
+      <th data-sort="location">Ubicación</th>
+      <th class="num" data-sort="qty">Cantidad</th>
+      <th>Estado</th><th></th>
+    </tr>`;
+  }
+
+  const q = norm(ui.q);
+  const list = subFiltered.filter(p => {
+    const st = statusOf(p.qty);
+    if (ui.filter !== 'all' && st !== ui.filter) return false;
+    if (!q) return true;
+    return norm(p.code).includes(q) || norm(p.name).includes(q) || norm(p.location).includes(q);
+  }).sort((a, b) => {
+    const k = ui.sort;
+    const va = k === 'value' ? a.qty * a.price : a[k];
+    const vb = k === 'value' ? b.qty * b.price : b[k];
+    if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * ui.dir;
+    return String(va || '').localeCompare(String(vb || ''), 'es', {numeric: true}) * ui.dir;
+  });
+
+  $('empty').hidden = subFiltered.length > 0;
+  $('emptyTitle').textContent = ui.area === 'tienda' ? 'Tienda sin registros en esta vista' : 'Galpón sin registros en esta vista';
+  $('emptyDesc').innerHTML = ui.area === 'tienda'
+    ? 'Usa <b>Cargar a Tienda</b>, escribe en el chat <i>"ingreso a tienda deposito 1: LIQ-01 10"</i> o pulsa <b>+ Agregar</b>.'
+    : 'Usa <b>Cargar a Galpón</b>, escribe en el chat <i>"ingresaron 15 bultos de LIQ-01 en galpon 1"</i> o pulsa <b>+ Agregar</b>.';
+
+  const locChoices = ui.area === 'tienda' ? TIENDA_LOCS : GALPON_LOCS;
+  $('tbody').innerHTML = list.map(p => {
+    const st = statusOf(p.qty);
+    const lbl = st === 'out' ? 'Agotado' : st === 'low' ? 'Bajo' : 'OK';
+    const locOptions = locChoices.map(l => `<option value="${esc(l)}" ${p.location === l ? 'selected' : ''}>${esc(l)}</option>`).join('');
+    if (ui.area === 'tienda'){
+      return `<tr data-id="${esc(p.id)}">
+        <td><input data-f="code" value="${esc(p.code)}"></td>
+        <td><input data-f="name" value="${esc(p.name)}"></td>
+        <td><select data-f="location">${locOptions}</select></td>
+        <td class="num"><input data-f="qty" type="number" step="any" value="${p.qty}"></td>
+        <td class="num"><input data-f="price" type="number" step="any" min="0" value="${p.price || 0}"></td>
+        <td class="num col-val">${fmtM((p.qty || 0) * (p.price || 0))}</td>
+        <td><span class="pill ${st}">${lbl}</span></td>
+        <td><button class="icon" data-del="${esc(p.id)}" title="Eliminar">✕</button></td>
+      </tr>`;
+    }
+    return `<tr data-id="${esc(p.id)}">
+      <td><input data-f="code" value="${esc(p.code)}"></td>
+      <td><input data-f="name" value="${esc(p.name)}"></td>
+      <td><select data-f="location">${locOptions}</select></td>
+      <td class="num"><input data-f="qty" type="number" step="any" value="${p.qty}"></td>
+      <td><span class="pill ${st}">${lbl}</span></td>
+      <td><button class="icon" data-del="${esc(p.id)}" title="Eliminar">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  $('tableInfo').textContent = subFiltered.length ? `Mostrando ${list.length} de ${subFiltered.length} ítems` : '';
+
+  $('histBody').innerHTML = state.hist.length ? state.hist.slice().reverse().map(h => {
+    const areaBadge = h.area === 'galpon'
+      ? `<span class="pill area-g">Galpón</span> <small>${esc(h.location || '')}</small>`
+      : `<span class="pill area-t">Tienda</span> <small>${esc(h.location || '')}</small>`;
+    const typePill = h.src === 'Transferencia'
+      ? `<span class="pill area-t">Transf. (${h.type === 'out' ? 'Sale' : 'Entra'})</span>`
+      : `<span class="pill ${h.type === 'out' ? 't-out' : 't-in'}">${h.type === 'out' ? 'Salida' : 'Entrada'}</span>`;
+    return `<tr class="${h.undone ? 'undone' : ''}">
+      <td><small>${esc(h.ts)}</small></td>
+      <td>${areaBadge}</td>
+      <td>${typePill}</td>
+      <td>${h.code ? `<b>${esc(h.code)}</b> · ` : ''}${esc(h.name)}</td>
+      <td class="num">${h.type === 'out' ? '−' : '+'}${fmtN(h.qty)}</td>
+      <td class="num">${fmtN(h.after)}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="6" class="center muted" style="padding:28px">Sin movimientos registrados aún.</td></tr>';
+
+  if (ui.tab === 'summary') renderDetailedSummary();
+  if (ui.tab === 'chart') renderSalesChart();
+  $('btnUndo').disabled = !state.hist.some(h => !h.undone && h.batchId);
+  renderChips();
+}
+
+function renderChips(){
+  const samples = [
+    'transferir 5 LIQ-01 de galpon 1 a tienda deposito 1',
+    'ingreso a tienda deposito 1: LIQ-01 10',
+    'ingresaron 15 bultos de LIQ-01 en galpon 1',
+    'resumen'
+  ];
+  $('chips').innerHTML = samples.map(s => `<button type="button" class="chip" data-chip="${esc(s)}">${esc(s)}</button>`).join('');
+}
+
+/* ---------- Chat ---------- */
+function renderMsgs(){
+  $('msgs').innerHTML = state.msgs.map((m, idx) => {
+    const btns = (m.options || []).map((o, oi) =>
+      `<button type="button" class="qbtn ${o.ghost ? 'ghost' : ''} ${o.picked ? 'picked' : ''}" data-m="${idx}" data-o="${oi}" ${m.resolved ? 'disabled' : ''}>${esc(o.label)}</button>`
+    ).join('');
+    return `<div class="msg ${m.who}"><div class="bubble">${m.html}${btns ? `<div class="qbtns">${btns}</div>` : ''}</div></div>`;
+  }).join('');
+  $('msgs').scrollTop = $('msgs').scrollHeight;
+}
+function userSay(text){
+  state.msgs.push({who: 'user', html: esc(text)});
+  save(); renderMsgs();
+}
+function botSay(html, options){
+  state.msgs.push({who: 'bot', html, options: options || null, resolved: false});
+  save(); renderMsgs();
+}
+
+function applyMove(p, intent, qty, batchId, src = 'Chat'){
+  const before = Number(p.qty) || 0;
+  const after = Math.round((intent === 'out' ? before - qty : before + qty) * 1000) / 1000;
+  p.qty = after;
+  state.hist.push({
+    id: uid(), batchId, ts: nowStr(), src,
+    area: p.area, location: p.location,
+    type: intent, prodId: p.id, code: p.code, name: p.name,
+    qty, before, after, undone: false
+  });
+  return after;
+}
+
+function processMoveItems(items, targetArea, targetLocation){
+  const batchId = uid();
+  const lines = [];
+  const pendingChoices = [];
+
+  const effectiveArea = targetArea || ui.area;
+  const effectiveLoc = targetLocation || (ui.subLoc !== 'all' ? ui.subLoc : null);
+
+  for (const it of items){
+    const intent = it.intent || 'out';
+    let pool = state.inv.filter(p => p.area === effectiveArea && (!effectiveLoc || p.location === effectiveLoc));
+    let r = resolveProduct(it.query, pool);
+
+    if (r.status === 'none' && intent === 'in' && looksCode(it.query)){
+      const codeClean = it.query.toUpperCase();
+      const refProd = state.inv.find(p => compact(p.code) === compact(codeClean));
+      const locToUse = effectiveLoc || (effectiveArea === 'galpon' ? 'Galpón 1' : 'Depósito 1');
+      const newProd = {
+        id: uid(),
+        area: effectiveArea,
+        location: locToUse,
+        code: refProd ? refProd.code : codeClean,
+        name: refProd ? refProd.name : codeClean,
+        qty: 0,
+        price: effectiveArea === 'tienda' && refProd ? (refProd.price || 0) : 0
+      };
+      state.inv.push(newProd);
+      const after = applyMove(newProd, 'in', it.qty, batchId);
+      const areaTxt = effectiveArea === 'galpon' ? 'Galpón' : 'Tienda';
+      lines.push(`<span class="tag in">+${fmtN(it.qty)}</span> <b>${esc(newProd.code)}</b> (${areaTxt} · ${esc(locToUse)}) → stock: <b>${fmtN(after)}</b>`);
+      continue;
+    }
+
+    if (r.status === 'ok'){
+      const p = r.p;
+      const areaTxt = p.area === 'galpon' ? 'Galpón' : 'Tienda';
+      if (intent === 'out' && p.qty < it.qty){
+        pendingChoices.push({
+          msg: `<span class="tag warn">Stock bajo</span> En <b>${areaTxt} · ${esc(p.location)}</b> solo hay <b>${fmtN(p.qty)}</b> de <b>${esc(p.code || p.name)}</b> (pediste descontar ${fmtN(it.qty)}).`,
+          options: [
+            {label: `Descontar los ${fmtN(p.qty)} disponibles`, action: 'move', prodId: p.id, intent: 'out', qty: p.qty},
+            {label: `Descontar ${fmtN(it.qty)} (dejar en ${fmtN(p.qty - it.qty)})`, action: 'move', prodId: p.id, intent: 'out', qty: it.qty},
+            {label: 'Cancelar este ítem', ghost: true, action: 'skip'}
+          ]
+        });
+      } else {
+        const after = applyMove(p, intent, it.qty, batchId);
+        lines.push(`<span class="tag ${intent}">${intent === 'out' ? '−' : '+'}${fmtN(it.qty)}</span> <b>${esc(p.code ? p.code + ' · ' : '')}${esc(p.name)}</b> [${areaTxt} · ${esc(p.location)}] → stock: <b>${fmtN(after)}</b>`);
+      }
+    } else if (r.options && r.options.length){
+      const opts = r.options.map(p => ({
+        label: `${p.area === 'galpon' ? 'Galpón' : 'Tienda'} · ${p.location} | ${p.code ? p.code + ' · ' : ''}${p.name} (stock: ${fmtN(p.qty)})`,
+        action: 'move', prodId: p.id, intent, qty: it.qty
+      }));
+      opts.push({label: 'Ninguno / cancelar', ghost: true, action: 'skip'});
+      pendingChoices.push({
+        msg: `Para "<b>${esc(it.query)}</b>" (${intent === 'out' ? '−' : '+'}${fmtN(it.qty)}), elige ubicación/producto:`,
+        options: opts
+      });
+    } else {
+      const areaTxt = effectiveArea === 'galpon' ? 'Galpón' : 'Tienda';
+      lines.push(`<span class="tag warn">No hallado</span> No encontré "<b>${esc(it.query)}</b>" en ${areaTxt}${effectiveLoc ? ` (${esc(effectiveLoc)})` : ''}.`);
+    }
+  }
+
+  save(); render();
+  if (lines.length) botSay(lines.join('<br>'));
+  pendingChoices.forEach(pc => botSay(pc.msg, pc.options));
+}
+
+function handleChat(raw){
+  const text = raw.trim();
+  if (!text) return;
+  userSay(text);
+
+  const c = classify(text);
+  if (c.kind === 'help'){
+    botSay('Ejemplos de uso:<br>• <b>Transferir:</b> <i>"transferir 5 LIQ-01 de galpon 1 a tienda deposito 2"</i><br>• <b>Ingreso a Tienda:</b> <i>"ingreso a tienda deposito 2: LIQ-01 10, BL-LIM 5"</i><br>• <b>Ingreso a Galpón:</b> <i>"ingresaron 12 bultos de LIQ-01 en galpon 1"</i><br>• <b>Venta / Salida:</b> <i>"se vendieron 3 HG-2 en tienda deposito 1"</i>');
+    return;
+  }
+  if (c.kind === 'undo'){
+    requireAuth(() => undoLast(), 'Ingresa usuario y clave para deshacer el último movimiento.');
+    return;
+  }
+  if (c.kind === 'summary'){
+    const outs = state.hist.filter(h => !h.undone && h.type === 'out' && h.src !== 'Transferencia');
+    const ins = state.hist.filter(h => !h.undone && h.type === 'in' && h.src !== 'Transferencia');
+    const trfs = state.hist.filter(h => !h.undone && h.type === 'in' && h.src === 'Transferencia');
+    const soldU = outs.reduce((s, h) => s + h.qty, 0);
+    const inU = ins.reduce((s, h) => s + h.qty, 0);
+    const trfU = trfs.reduce((s, h) => s + h.qty, 0);
+    botSay(`<b>Resumen rápido:</b><br>• Salidas/ventas: <b>${fmtN(soldU)}</b> (${outs.length} mov.)<br>• Entradas directas: <b>${fmtN(inU)}</b> (${ins.length} mov.)<br>• Transferencias: <b>${fmtN(trfU)}</b> (${trfs.length} mov.)<br>• Usa la pestaña <b>Resumen detallado</b> para descargar el CSV completo.`);
+    return;
+  }
+  if (c.kind === 'codePrefix'){
+    const pool = state.inv.filter(p => (!c.area || p.area === c.area) && (!c.location || p.location === c.location));
+    const pref = norm(c.prefix);
+    const matches = pool.filter(p => p.code && norm(p.code).startsWith(pref));
+    if (!matches.length){
+      botSay(`No hay códigos que empiecen por "<b>${esc(c.prefix.toUpperCase())}</b>".`);
+      return;
+    }
+    const shown = matches.slice(0, 20);
+    const opts = shown.map(p => ({
+      label: `${p.area === 'galpon' ? 'Galpón' : 'Tienda'} · ${p.location} | ${p.code} · ${p.name} (stock: ${fmtN(p.qty)})`,
+      action: 'move', prodId: p.id, intent: 'out', qty: 1
+    }));
+    opts.push({label: 'Cancelar', ghost: true, action: 'skip'});
+    botSay(`Coincidencias con <b>${esc(c.prefix.toUpperCase())}</b> (${matches.length}) — toca una para descontar 1:`, opts);
+    return;
+  }
+  if (c.kind === 'lookup'){
+    const pool = state.inv.filter(p => (!c.area || p.area === c.area) && (!c.location || p.location === c.location));
+    const matches = pool.filter(p => compact(p.code) === compact(c.query) || norm(p.name).includes(norm(c.query)));
+    if (matches.length){
+      botSay(matches.map(p => `• <b>${p.area === 'galpon' ? 'Galpón' : 'Tienda'} (${esc(p.location)})</b> — <b>${esc(p.code)}</b> ${esc(p.name)}: <b>${fmtN(p.qty)}</b>`).join('<br>'));
+    } else {
+      botSay(`No encontré "<b>${esc(c.query)}</b>".`);
+    }
+    return;
+  }
+  if (c.kind === 'transfer'){
+    requireAuth(
+      () => processTransferItems(c.items, c.fromArea, c.fromLoc, c.toArea, c.toLoc),
+      'Ingresa usuario y clave para registrar esta transferencia.'
+    );
+    return;
+  }
+  if (c.kind !== 'move'){
+    botSay('No entendí qué movimiento registrar. Indica si es <b>tienda</b> (depósito 1, 2 o 3), <b>galpón</b> (1, 2 o 3) o una <b>transferencia</b> (ej. <i>"transferir 5 LIQ-01 de galpon 1 a tienda deposito 1"</i>).');
+    return;
+  }
+
+  requireAuth(
+    () => processMoveItems(c.items, c.area, c.location),
+    'Ingresa usuario y clave para registrar este movimiento.'
+  );
+}
+
+function undoLast(){
+  const active = state.hist.filter(h => !h.undone && h.batchId);
+  if (!active.length){ toast('No hay movimientos para deshacer'); return; }
+  const lastBatch = active[active.length - 1].batchId;
+  const reverted = [];
+  for (const h of state.hist){
+    if (h.batchId === lastBatch && !h.undone){
+      h.undone = true;
+      const p = state.inv.find(x => x.id === h.prodId);
+      if (p){
+        p.qty = Math.round((h.type === 'out' ? p.qty + h.qty : p.qty - h.qty) * 1000) / 1000;
+      }
+      reverted.push(`${h.code || h.name} (${h.location || ''})`);
+    }
+  }
+  save(); render();
+  botSay(`↶ <b>Movimiento deshecho:</b> ${esc(reverted.join(', '))}.`);
+}
+
+/* ---------- Importación por separado (Tienda vs Galpón) ---------- */
+function syncImportDestinationUI(){
+  const area = $('impTargetArea').value;
+  const locs = area === 'galpon' ? GALPON_LOCS : TIENDA_LOCS;
+  const curVal = $('impDefaultLoc').value;
+  $('impDefaultLoc').innerHTML = locs.map(l => `<option value="${esc(l)}" ${l === curVal ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  if (pendingImp){
+    pendingImp.targetArea = area;
+    pendingImp.defaultLoc = $('impDefaultLoc').value;
+    if (pendingImp.kind === 'table') buildTableMapperUI(pendingImp.rows, pendingImp.header, pendingImp.map, pendingImp.sheetNames, pendingImp.currentSheet);
+    if (pendingImp.kind === 'items') renderEditableItems('pdfTbl', pendingImp.items, area === 'tienda');
+    if (pendingImp.kind === 'img') renderEditableItems('imgTbl', pendingImp.items, false);
+  }
+}
+
+$('impTargetArea').onchange = syncImportDestinationUI;
+$('impDefaultLoc').onchange = () => {
+  if (pendingImp){
+    pendingImp.defaultLoc = $('impDefaultLoc').value;
+    if (pendingImp.kind === 'table') renderTblPreview();
+  }
+};
+
+function openImp(title, section, targetArea){
+  $('impTitle').textContent = title;
+  $('impTargetArea').value = targetArea || ui.area;
+  const locs = $('impTargetArea').value === 'galpon' ? GALPON_LOCS : TIENDA_LOCS;
+  const preferredLoc = (ui.subLoc !== 'all' && locs.includes(ui.subLoc)) ? ui.subLoc : locs[0];
+  $('impDefaultLoc').innerHTML = locs.map(l => `<option value="${esc(l)}" ${l === preferredLoc ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  if (pendingImp){
+    pendingImp.targetArea = $('impTargetArea').value;
+    pendingImp.defaultLoc = $('impDefaultLoc').value;
+  }
+
+  $('impTable').hidden = section !== 'table';
+  $('impPdf').hidden = section !== 'pdf';
+  $('impImg').hidden = section !== 'img';
+  $('impGo').disabled = false;
+  $('dlgImport').showModal();
+}
+
+async function handleFile(file, forcedArea){
+  if (!file) return;
+  const targetArea = forcedArea || ui.area;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (['xlsx','xls','csv'].includes(ext)) return importSpreadsheet(file, ext, targetArea);
+  if (ext === 'pdf') return importPDF(file, targetArea);
+  if (['png','jpg','jpeg','webp','bmp','gif'].includes(ext) || file.type.startsWith('image/')) return importImage(file, targetArea);
+  toast('Formato no soportado. Usa Excel, CSV, PDF o imagen.');
+}
+
+function extractSheetRows(wb, sheetName){
+  const ws = wb.Sheets[sheetName];
+  const rawRows = XLSX.utils.sheet_to_json(ws, {header: 1, defval: '', raw: false});
+  return rawRows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+
+function buildTableMapperUI(rows, header, map, sheetNames = null, currentSheet = ''){
+  const targetArea = $('impTargetArea').value;
+  const ncol = numCols(rows);
+  const colOpts = (sel, extraLabel = '— Ignorar —') => {
+    const hdr = header > 0 ? rows[header - 1] : [];
+    let h = `<option value="-1" ${sel === -1 ? 'selected' : ''}>${extraLabel}</option>`;
+    for (let i = 0; i < ncol; i++){
+      const label = hdr[i] ? `Col ${i+1}: ${hdr[i]}` : `Columna ${i+1}`;
+      h += `<option value="${i}" ${sel === i ? 'selected' : ''}>${esc(label)}</option>`;
+    }
+    return h;
+  };
+  const sheetSel = sheetNames && sheetNames.length > 1
+    ? `<label>Hoja: <select id="mapSheet">${sheetNames.map(n => `<option value="${esc(n)}" ${n === currentSheet ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`
+    : '';
+
+  $('impTable').innerHTML = `
+    <div class="row2">
+      ${sheetSel}
+      <label>Fila de encabezados: <input id="mapHdr" type="number" min="0" max="${rows.length}" value="${header}" style="width:70px"></label>
+      <small class="muted">Asigna cada columna (0 = sin encabezados):</small>
+    </div>
+    <div class="grid5">
+      <label>Código * <select data-col="code">${colOpts(map.code)}</select></label>
+      <label>Descripción * <select data-col="name">${colOpts(map.name)}</select></label>
+      <label>Ubicación / Depósito <select data-col="location">${colOpts(map.location, '— Usar por defecto —')}</select></label>
+      <label>Cantidad / Stock <select data-col="qty">${colOpts(map.qty)}</select></label>
+      ${targetArea === 'tienda' ? `<label>Precio <select data-col="price">${colOpts(map.price)}</select></label>` : ''}
+    </div>
+    <div class="prev" id="tblPrev"></div>`;
+  renderTblPreview();
+}
+
+async function importSpreadsheet(file, ext, targetArea){
+  let rows = [], wb = null, sheetNames = null, currentSheet = '';
+  if (ext === 'csv'){
+    rows = parseCSV(await file.text());
+  } else {
+    if (typeof XLSX === 'undefined'){ toast('No se pudo cargar la librería de Excel'); return; }
+    const buf = await file.arrayBuffer();
+    wb = XLSX.read(buf, {type: 'array'});
+    sheetNames = wb.SheetNames || [];
+    currentSheet = sheetNames[0] || '';
+    rows = currentSheet ? extractSheetRows(wb, currentSheet) : [];
+  }
+  if (!rows.length){ toast('El archivo o la hoja está vacía'); return; }
+
+  const header = detectHeader(rows);
+  const map = guessMap(rows, header);
+  pendingImp = {kind: 'table', wb, sheetNames, currentSheet, rows, header, map, targetArea};
+  $('impMode').value = 'add';
+  openImp(`Importar a ${targetArea === 'galpon' ? 'Galpón' : 'Tienda'} · ${file.name}`, 'table', targetArea);
+  buildTableMapperUI(rows, header, map, sheetNames, currentSheet);
+}
+
+function renderTblPreview(){
+  const {rows, header, map} = pendingImp;
+  const targetArea = $('impTargetArea').value;
+  const defLoc = $('impDefaultLoc').value;
+  const slice = rows.slice(header);
+  $('tblPrev').innerHTML = `<table><thead><tr><th>#</th><th>Código</th><th>Descripción</th><th>Ubicación</th><th class="num">Cantidad</th>${targetArea === 'tienda' ? '<th class="num">Precio</th>' : ''}</tr></thead><tbody>` +
+    slice.map((r, idx) => {
+      const rawLoc = map.location >= 0 ? String(r[map.location] ?? '').trim() : '';
+      const loc = rawLoc ? normalizeLocation(rawLoc, targetArea) : defLoc;
+      return `<tr>
+        <td><small class="muted">${idx + 1}</small></td>
+        <td>${esc(map.code >= 0 ? r[map.code] : '')}</td>
+        <td>${esc(map.name >= 0 ? r[map.name] : '')}</td>
+        <td>${esc(loc)}</td>
+        <td class="num">${fmtN(map.qty >= 0 ? parseNum(r[map.qty]) : 0)}</td>
+        ${targetArea === 'tienda' ? `<td class="num">${fmtN(map.price >= 0 ? parseNum(r[map.price]) : 0)}</td>` : ''}
+      </tr>`;
+    }).join('') + '</tbody></table>';
+}
+
+async function importPDF(file, targetArea){
+  if (typeof pdfjsLib === 'undefined'){ toast('No se pudo cargar PDF.js'); return; }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  toast('Leyendo PDF…');
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+  let fullText = '';
+  for (let p = 1; p <= pdf.numPages; p++){
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    let lastY = null, line = '';
+    for (const it of tc.items){
+      const y = it.transform ? Math.round(it.transform[5]) : 0;
+      if (lastY !== null && Math.abs(y - lastY) > 4){
+        fullText += line.trim() + '\n'; line = '';
+      }
+      line += (line ? '  ' : '') + it.str;
+      lastY = y;
+    }
+    fullText += line.trim() + '\n';
+  }
+  const defLoc = targetArea === 'galpon' ? 'Galpón 1' : 'Depósito 1';
+  const items = parseLines(fullText, defLoc);
+  pendingImp = {kind: 'items', items, targetArea};
+  $('impMode').value = 'add';
+  $('impPdf').innerHTML = `
+    ${!fullText.trim() ? '<div class="note">Este PDF parece ser una imagen escaneada sin texto seleccionable. Puedes subirlo como imagen para leerlo con OCR.</div>' : ''}
+    <div class="row2">
+      <button type="button" class="btn sm" id="pdfAddRow">+ Añadir fila</button>
+      <small class="muted">Revisa los ítems detectados antes de importar:</small>
+    </div>
+    <div class="prev pdfitems"><table id="pdfTbl"><thead><tr><th></th><th>Código</th><th>Descripción</th><th>Ubicación</th><th class="num">Cantidad</th>${targetArea === 'tienda' ? '<th class="num">Precio</th>' : ''}</tr></thead><tbody></tbody></table></div>
+    <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Ver texto extraído del PDF</summary><textarea readonly>${esc(fullText)}</textarea></details>`;
+  openImp(`Importar PDF a ${targetArea === 'galpon' ? 'Galpón' : 'Tienda'} · ${file.name}`, 'pdf', targetArea);
+  renderEditableItems('pdfTbl', items, targetArea === 'tienda');
+}
+
+function preprocessImageForOCR(file){
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const scale = Math.min(2.5, Math.max(1, 1400 / Math.max(img.width || 1, img.height || 1)));
+        const w = Math.max(1, Math.round((img.width || 600) * scale));
+        const h = Math.max(1, Math.round((img.height || 400) * scale));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.filter = 'grayscale(100%) contrast(145%) brightness(105%)';
+        ctx.drawImage(img, 0, 0, w, h);
+        c.toBlob(blob => {
+          URL.revokeObjectURL(url);
+          resolve(blob || file);
+        }, 'image/png');
+      } catch {
+        URL.revokeObjectURL(url);
+        resolve(file);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
+
+async function importImage(file, targetArea){
+  if (typeof Tesseract === 'undefined'){ toast('No se pudo cargar Tesseract OCR'); return; }
+  const previewUrl = URL.createObjectURL(file);
+  pendingImp = {kind: 'img', items: [], previewUrl, targetArea};
+  $('impMode').value = 'add';
+  $('impGo').disabled = true;
+
+  $('impImg').innerHTML = `
+    <div class="imgwrap">
+      <div class="imgprev"><img src="${previewUrl}" alt="Vista previa"></div>
+      <div>
+        <div id="ocrStat" class="info">Mejorando nitidez y leyendo imagen con OCR… <b id="ocrPct">0%</b>
+          <div class="bar"><i id="ocrBar"></i></div>
+        </div>
+        <div id="ocrBody" hidden>
+          <div class="row2">
+            <button type="button" class="btn sm" id="imgAddRow">+ Añadir código</button>
+            <small class="muted">Verifica los <b>códigos</b>, <b>descripción</b> y <b>cantidades</b> antes de confirmar:</small>
+          </div>
+          <div class="prev pdfitems">
+            <table id="imgTbl">
+              <thead><tr><th></th><th>Código *</th><th>Descripción (opcional)</th><th class="num">Cantidad</th><th>Estado</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Ver texto crudo leído por OCR</summary><textarea id="ocrRaw" readonly></textarea></details>
+        </div>
+      </div>
+    </div>`;
+  openImp(`Leer imagen para ${targetArea === 'galpon' ? 'Galpón' : 'Tienda'} · ${file.name}`, 'img', targetArea);
+
+  try {
+    const processed = await preprocessImageForOCR(file);
+    const res = await Tesseract.recognize(processed, 'spa+eng', {
+      logger: m => {
+        if (m.status === 'recognizing text'){
+          const pct = Math.round((m.progress || 0) * 100);
+          if ($('ocrPct')) $('ocrPct').textContent = pct + '%';
+          if ($('ocrBar')) $('ocrBar').style.width = pct + '%';
+        }
+      }
+    });
+    const rawText = (res && res.data && res.data.text) ? res.data.text : '';
+    const items = parseImageData(res && res.data, $('impDefaultLoc').value);
+    pendingImp.items = items;
+
+    if ($('ocrStat')) $('ocrStat').hidden = true;
+    if ($('ocrBody')) $('ocrBody').hidden = false;
+    if ($('ocrRaw')) $('ocrRaw').value = rawText;
+    $('impGo').disabled = false;
+
+    if (!items.length){
+      $('ocrBody').insertAdjacentHTML('afterbegin', '<div class="note">No se detectaron códigos y cantidades automáticamente. Puedes añadir filas manualmente con <b>+ Añadir código</b> o revisar el texto crudo abajo.</div>');
+    }
+    renderEditableItems('imgTbl', items, false);
+  } catch (err){
+    if ($('ocrStat')){
+      $('ocrStat').className = 'note';
+      $('ocrStat').textContent = 'Error al leer la imagen. Asegúrate de que sea nítida e inténtalo de nuevo.';
+    }
+  }
+}
+
+function renderEditableItems(tblId, items, withPrice){
+  const tbody = $(tblId)?.querySelector('tbody');
+  if (!tbody) return;
+  const targetArea = $('impTargetArea').value;
+  const defLoc = $('impDefaultLoc').value;
+  tbody.innerHTML = items.map((it, i) => {
+    const exists = it.code && state.inv.find(p => p.area === targetArea && p.location === defLoc && compact(p.code) === compact(it.code));
+    const badge = withPrice
+      ? ''
+      : `<td>${exists ? `<span class="pill ok" title="Stock actual: ${fmtN(exists.qty)}">Existe (${fmtN(exists.qty)})</span>` : '<span class="pill low">Nuevo</span>'}</td>`;
+    return `<tr data-i="${i}" class="${it.warn ? 'warnrow' : ''}">
+      <td><input type="checkbox" data-f="use" ${it.use ? 'checked' : ''}></td>
+      <td><input data-f="code" value="${esc(it.code)}" placeholder="Ej. LIQ-01"></td>
+      <td><input data-f="name" value="${esc(it.name)}" placeholder="${withPrice ? 'Descripción' : (exists ? exists.name : 'Descripción opcional')}"></td>
+      ${withPrice ? `<td><input data-f="location" value="${esc(it.location || defLoc)}"></td>` : ''}
+      <td class="num"><input data-f="qty" type="number" step="any" value="${it.qty}"></td>
+      ${withPrice ? `<td class="num"><input data-f="price" type="number" step="any" value="${it.price || 0}"></td>` : badge}
+    </tr>`;
+  }).join('');
+}
+
+function commitImport(){
+  if (!pendingImp) return;
+  const mode = $('impMode').value;
+  const targetArea = $('impTargetArea').value;
+  const defLoc = $('impDefaultLoc').value;
+  let incoming = [];
+
+  if (pendingImp.kind === 'table'){
+    const {rows, header, map} = pendingImp;
+    if (map.name < 0 && map.code < 0){ toast('Selecciona al menos la columna Código o Descripción'); return; }
+    for (const r of rows.slice(header)){
+      const code = map.code >= 0 ? String(r[map.code] ?? '').trim() : '';
+      const name = map.name >= 0 ? String(r[map.name] ?? '').trim() : code;
+      if (!code && !name) continue;
+      if (/^(total|subtotal|suma|general)\b/i.test(code) || /^(total|subtotal|suma|general)\b/i.test(name)) continue;
+      const rawLoc = map.location >= 0 ? String(r[map.location] ?? '').trim() : '';
+      const location = rawLoc ? normalizeLocation(rawLoc, targetArea) : defLoc;
+      incoming.push({
+        area: targetArea,
+        location,
+        code: code || name,
+        name: name || code,
+        qty: map.qty >= 0 ? parseNum(r[map.qty]) : 0,
+        price: targetArea === 'tienda' && map.price >= 0 ? parseNum(r[map.price]) : 0
+      });
+    }
+  } else {
+    incoming = pendingImp.items.filter(it => it.use && (it.code.trim() || it.name.trim())).map(it => ({
+      area: targetArea,
+      location: it.location ? normalizeLocation(it.location, targetArea) : defLoc,
+      code: it.code.trim() || it.name.trim(),
+      name: it.name.trim() || it.code.trim(),
+      qty: Number(it.qty) || 0,
+      price: targetArea === 'tienda' ? (Number(it.price) || 0) : 0
+    }));
+  }
+
+  if (!incoming.length){ toast('No hay ítems válidos para importar'); return; }
+
+  const srcLabel = pendingImp.kind === 'img' ? 'Imagen OCR' : pendingImp.kind === 'items' ? 'PDF' : 'Excel/CSV';
+  const batchId = uid();
+
+  if (mode === 'replace'){
+    state.inv = state.inv.filter(p => p.area !== targetArea).concat(incoming.map(it => ({id: uid(), ...it})));
+    toast(`${targetArea === 'galpon' ? 'Galpón' : 'Tienda'} reemplazado: ${incoming.length} ítems`);
+  } else {
+    let added = 0, updated = 0;
+    for (const it of incoming){
+      const match = state.inv.find(p =>
+        p.area === targetArea &&
+        p.location === it.location &&
+        ((it.code && compact(p.code) === compact(it.code)) || norm(p.name) === norm(it.name))
+      );
+      if (match){
+        const before = Number(match.qty) || 0;
+        const after = mode === 'add' ? Math.round((before + it.qty) * 1000) / 1000 : it.qty;
+        match.qty = after;
+        if (targetArea === 'tienda' && it.price > 0) match.price = it.price;
+        if (it.name && it.name !== it.code && match.name === match.code) match.name = it.name;
+        const diff = Math.round((after - before) * 1000) / 1000;
+        if (diff !== 0){
+          state.hist.push({
+            id: uid(), batchId, ts: nowStr(), src: srcLabel,
+            area: targetArea, location: it.location,
+            type: diff > 0 ? 'in' : 'out', prodId: match.id, code: match.code, name: match.name,
+            qty: Math.abs(diff), before, after, undone: false
+          });
+        }
+        updated++;
+      } else {
+        const np = {id: uid(), ...it};
+        state.inv.push(np);
+        if (it.qty > 0){
+          state.hist.push({
+            id: uid(), batchId, ts: nowStr(), src: srcLabel,
+            area: targetArea, location: it.location,
+            type: 'in', prodId: np.id, code: np.code, name: np.name,
+            qty: it.qty, before: 0, after: it.qty, undone: false
+          });
+        }
+        added++;
+      }
+    }
+    toast(`Importado en ${targetArea === 'galpon' ? 'Galpón' : 'Tienda'}: ${updated} actualizados, ${added} nuevos`);
+  }
+
+  ui.area = targetArea;
+  if (pendingImp.previewUrl) URL.revokeObjectURL(pendingImp.previewUrl);
+  pendingImp = null;
+  $('dlgImport').close();
+  save(); render();
+}
+
+/* ---------- Exportación CSV y Respaldo JSON ---------- */
+function exportCSV(rows, filename){
+  const semi = state.cfg.csvFmt === 'semi';
+  const sep = semi ? ';' : ',';
+  const fmtCell = v => {
+    if (typeof v === 'number') return semi ? String(v).replace('.', ',') : String(v);
+    const s = String(v == null ? '' : v);
+    return (s.includes(sep) || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const csv = '\ufeff' + rows.map(r => r.map(fmtCell).join(sep)).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function downloadBackup(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `respaldo_invchat_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Respaldo (.json) descargado');
+}
+
+$('jsonFile').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data.inv)) throw new Error('Formato inválido');
+    state = Object.assign({inv:[], hist:[], msgs:[], cfg:{low:5, cur:'$', csvFmt:'semi'}}, data);
+    state.cfg = Object.assign({low:5, cur:'$', csvFmt:'semi'}, state.cfg);
+    save(); render(); renderMsgs();
+    toast('Respaldo restaurado');
+  } catch {
+    toast('No se pudo leer el archivo de respaldo');
+  }
+};
+
+function loadSample(){
+  state.inv = SAMPLE.map(x => ({...x, id: uid()}));
+  save(); render();
+  toast('Datos de ejemplo cargados (Tienda y Galpón)');
+}
+
+function addNewProduct(){
+  const locs = ui.area === 'galpon' ? GALPON_LOCS : TIENDA_LOCS;
+  const loc = (ui.subLoc !== 'all' && locs.includes(ui.subLoc)) ? ui.subLoc : locs[0];
+  state.inv.unshift({id: uid(), area: ui.area, location: loc, code: '', name: 'Nuevo ítem', qty: 0, price: 0});
+  save(); render();
+  $('tbody').querySelector('tr input[data-f="code"]')?.focus();
+}
+
+/* ---------- Eventos ---------- */
+let forcedUploadArea = null;
+$('btnLoadTienda').onclick = () => requireAuth(() => { forcedUploadArea = 'tienda'; $('file').click(); }, 'Ingresa usuario y clave para cargar a Tienda.');
+$('btnLoadGalpon').onclick = () => requireAuth(() => { forcedUploadArea = 'galpon'; $('file').click(); }, 'Ingresa usuario y clave para cargar a Galpón.');
+$('file').onchange = e => { handleFile(e.target.files[0], forcedUploadArea); forcedUploadArea = null; e.target.value = ''; };
+
+$('btnTransfer').onclick = () => requireAuth(() => openTransferModal(), 'Ingresa usuario y clave para transferir mercancía.');
+
+$('areaSwitch').onclick = e => {
+  const a = e.target.dataset.area;
+  if (!a || a === ui.area) return;
+  ui.area = a;
+  ui.subLoc = 'all';
+  render();
+};
+
+$('subLocs').onclick = e => {
+  const loc = e.target.dataset.subloc;
+  if (!loc) return;
+  ui.subLoc = loc;
+  render();
+};
+
+$('more').addEventListener('click', e => {
+  const act = e.target.dataset.act;
+  if (!act) return;
+  $('more').removeAttribute('open');
+  if (act === 'exportSummary') downloadDetailedSummaryCSV();
+  if (act === 'exportInv'){
+    if (!state.inv.length){ toast('No hay inventario para exportar'); return; }
+    exportCSV(
+      [['Area','Ubicacion_Deposito','Codigo','Descripcion','Cantidad','Precio','Valor']].concat(
+        state.inv.map(p => [
+          p.area === 'galpon' ? 'Galpon' : 'Tienda',
+          p.location, p.code, p.name, p.qty,
+          p.area === 'tienda' ? p.price : '',
+          p.area === 'tienda' ? Math.round(p.qty * p.price * 100) / 100 : ''
+        ])
+      ),
+      `inventario_tienda_galpon_${new Date().toISOString().slice(0,10)}.csv`
+    );
+  }
+  if (act === 'exportHist'){
+    if (!state.hist.length){ toast('El historial está vacío'); return; }
+    exportCSV(
+      [['Fecha','Area','Ubicacion','Tipo','Origen','Codigo','Descripcion','Cantidad','Stock_Final','Anulado']].concat(
+        state.hist.map(h => [h.ts, h.area === 'galpon' ? 'Galpon' : 'Tienda', h.location || '', h.type === 'out' ? 'Salida' : 'Entrada', h.src || '', h.code, h.name, h.qty, h.after, h.undone ? 'Si' : 'No'])
+      ),
+      `historial_${new Date().toISOString().slice(0,10)}.csv`
+    );
+  }
+  if (act === 'backup') downloadBackup();
+  if (act === 'restore') requireAuth(() => $('jsonFile').click(), 'Ingresa usuario y clave para restaurar un respaldo.');
+  if (act === 'sample') requireAuth(() => loadSample(), 'Ingresa usuario y clave para cargar datos de ejemplo.');
+  if (act === 'clearHist'){
+    requireAuth(() => { state.hist = []; save(); render(); toast('Historial limpiado'); }, 'Ingresa usuario y clave para limpiar el historial.');
+  }
+  if (act === 'clearAll'){
+    requireAuth(() => {
+      if (confirm('¿Borrar todo el inventario de Tienda, Galpón, historial y chat de este dispositivo?')){
+        try {
+          localStorage.removeItem(STORE_KEY);
+          localStorage.removeItem(LEGACY_STORE_KEY);
+        } catch(e){}
+        state = {inv:[], hist:[], msgs:[], cfg: Object.assign({low:5, cur:'$', csvFmt:'semi'}, state.cfg)};
+        save();
+        render();
+        renderMsgs();
+        toast('Todo el inventario, historial y chat fueron borrados');
+      }
+    }, 'Ingresa usuario y clave para borrar todo.');
+  }
+});
+
+$('csvFmt').onchange = e => { state.cfg.csvFmt = e.target.value; save(); };
+$('setLow').onchange = e => { state.cfg.low = Math.max(0, parseInt(e.target.value, 10) || 0); save(); render(); };
+$('setCur').onchange = e => { state.cfg.cur = e.target.value.trim() || '$'; save(); render(); };
+$('search').oninput = e => { ui.q = e.target.value; render(); };
+
+$('seg').onclick = e => {
+  const f = e.target.dataset.filter;
+  if (!f) return;
+  ui.filter = f;
+  $('seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.filter === f));
+  render();
+};
+$('kAlertCard').onclick = () => {
+  ui.filter = ui.filter === 'low' ? 'out' : ui.filter === 'out' ? 'all' : 'low';
+  $('seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.filter === ui.filter));
+  render();
+};
+
+$('invThead').addEventListener('click', e => {
+  const th = e.target.closest('th[data-sort]');
+  if (!th) return;
+  const k = th.dataset.sort;
+  ui.dir = ui.sort === k ? -ui.dir : 1;
+  ui.sort = k;
+  render();
+});
+
+$('btnAdd').onclick = () => requireAuth(() => addNewProduct(), 'Ingresa usuario y clave para agregar un ítem.');
+
+$('tbody').addEventListener('change', e => {
+  const tr = e.target.closest('tr');
+  if (!tr) return;
+  const p = state.inv.find(x => x.id === tr.dataset.id);
+  const f = e.target.dataset.f;
+  if (!p || !f) return;
+  const newVal = (f === 'qty' || f === 'price') ? parseNum(e.target.value) : e.target.value.trim();
+
+  requireAuth(() => {
+    p[f] = newVal;
+    save(); render();
+  }, 'Ingresa usuario y clave para editar este ítem.');
+  render();
+});
+$('tbody').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('tbody').addEventListener('click', e => {
+  const id = e.target.dataset.del;
+  if (!id) return;
+  requireAuth(() => {
+    state.inv = state.inv.filter(p => p.id !== id);
+    save(); render();
+    toast('Ítem eliminado');
+  }, 'Ingresa usuario y clave para eliminar este ítem.');
+});
+
+$('empty').addEventListener('click', e => {
+  if (e.target.dataset.act === 'load') requireAuth(() => { forcedUploadArea = ui.area; $('file').click(); }, 'Ingresa usuario y clave para cargar un archivo.');
+  if (e.target.dataset.act === 'add') requireAuth(() => addNewProduct(), 'Ingresa usuario y clave para agregar un ítem.');
+});
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    ui.tab = b.dataset.tab;
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $('viewInv').hidden = ui.tab !== 'inv';
+    $('viewSummary').hidden = ui.tab !== 'summary';
+    $('viewHist').hidden = ui.tab !== 'hist';
+    $('viewChart').hidden = ui.tab !== 'chart';
+    if (ui.tab === 'summary') renderDetailedSummary();
+    if (ui.tab === 'chart') renderSalesChart();
+  };
+});
+
+$('sumAreaFilter').onchange = renderDetailedSummary;
+$('btnDownloadSummary').onclick = downloadDetailedSummaryCSV;
+
+$('chartMetric').onclick = e => {
+  const m = e.target.dataset.metric;
+  if (!m) return;
+  ui.metric = m;
+  $('chartMetric').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.metric === m));
+  renderSalesChart();
+};
+
+window.addEventListener('resize', () => {
+  if (ui.tab === 'chart') renderSalesChart();
+});
+
+document.querySelectorAll('.bottomnav button').forEach(b => {
+  b.onclick = () => {
+    document.body.dataset.view = b.dataset.view;
+    document.querySelectorAll('.bottomnav button').forEach(x => x.classList.toggle('on', x === b));
+    if (b.dataset.view === 'inv' && ui.tab === 'chart') renderSalesChart();
+  };
+});
+
+/* Eventos de Chat */
+$('chatForm').onsubmit = e => {
+  e.preventDefault();
+  const v = $('chatInput').value;
+  $('chatInput').value = '';
+  handleChat(v);
+};
+$('chips').onclick = e => {
+  const c = e.target.dataset.chip;
+  if (c) handleChat(c);
+};
+$('btnUndo').onclick = () => requireAuth(() => undoLast(), 'Ingresa usuario y clave para deshacer el último movimiento.');
+
+$('msgs').onclick = e => {
+  const btn = e.target.closest('.qbtn');
+  if (!btn || btn.disabled) return;
+  const m = state.msgs[btn.dataset.m];
+  const o = m && m.options[btn.dataset.o];
+  if (!o) return;
+
+  if (o.action === 'skip'){
+    m.resolved = true;
+    o.picked = true;
+    save(); renderMsgs();
+    return;
+  }
+
+  requireAuth(() => {
+    m.resolved = true;
+    o.picked = true;
+    if (o.action === 'move'){
+      const p = state.inv.find(x => x.id === o.prodId);
+      if (p){
+        const after = applyMove(p, o.intent, o.qty, uid());
+        const areaTxt = p.area === 'galpon' ? 'Galpón' : 'Tienda';
+        botSay(`<span class="tag ${o.intent}">${o.intent === 'out' ? '−' : '+'}${fmtN(o.qty)}</span> <b>${esc(p.code ? p.code + ' · ' : '')}${esc(p.name)}</b> [${areaTxt} · ${esc(p.location)}] → stock: <b>${fmtN(after)}</b>`);
+      }
+    } else if (o.action === 'transfer'){
+      const srcProd = state.inv.find(x => x.id === o.srcProdId);
+      if (srcProd){
+        const res = executeTransfer(srcProd, o.toArea, o.toLoc, o.qty, uid());
+        const fromLbl = srcProd.area === 'galpon' ? 'Galpón' : 'Tienda';
+        const toLbl = o.toArea === 'galpon' ? 'Galpón' : 'Tienda';
+        botSay(`<span class="tag trf">⇄ ${fmtN(o.qty)}</span> <b>${esc(srcProd.code ? srcProd.code + ' · ' : '')}${esc(srcProd.name)}</b><br>&nbsp;&nbsp;De <b>${fromLbl} · ${esc(srcProd.location)}</b> (queda: ${fmtN(res.srcAfter)}) → A <b>${toLbl} · ${esc(o.toLoc)}</b> (nuevo stock: <b>${fmtN(res.destAfter)}</b>)`);
+      }
+    }
+    save(); render(); renderMsgs();
+  }, 'Ingresa usuario y clave para confirmar este movimiento.');
+};
+
+/* Eventos del Diálogo de Importación */
+$('impX').onclick = $('impCancel').onclick = () => {
+  if (pendingImp && pendingImp.previewUrl) URL.revokeObjectURL(pendingImp.previewUrl);
+  pendingImp = null;
+  $('dlgImport').close();
+};
+$('impGo').onclick = () => requireAuth(() => commitImport(), 'Ingresa usuario y clave para importar.');
+
+$('dlgImport').addEventListener('change', e => {
+  if (!pendingImp) return;
+  if (pendingImp.kind === 'table'){
+    if (e.target.id === 'mapSheet' && pendingImp.wb){
+      const nextSheet = e.target.value;
+      const nextRows = extractSheetRows(pendingImp.wb, nextSheet);
+      if (!nextRows.length){ toast('La hoja seleccionada está vacía'); return; }
+      const header = detectHeader(nextRows);
+      const map = guessMap(nextRows, header);
+      pendingImp.currentSheet = nextSheet;
+      pendingImp.rows = nextRows;
+      pendingImp.header = header;
+      pendingImp.map = map;
+      buildTableMapperUI(nextRows, header, map, pendingImp.sheetNames, nextSheet);
+    } else if (e.target.id === 'mapHdr'){
+      pendingImp.header = Math.max(0, parseInt(e.target.value, 10) || 0);
+      pendingImp.map = guessMap(pendingImp.rows, pendingImp.header);
+      buildTableMapperUI(pendingImp.rows, pendingImp.header, pendingImp.map, pendingImp.sheetNames, pendingImp.currentSheet);
+    } else if (e.target.dataset.col){
+      pendingImp.map[e.target.dataset.col] = parseInt(e.target.value, 10);
+      renderTblPreview();
+    }
+  } else {
+    const tr = e.target.closest('tr[data-i]');
+    if (!tr) return;
+    const it = pendingImp.items[tr.dataset.i];
+    const f = e.target.dataset.f;
+    if (!it || !f) return;
+    if (f === 'use') it.use = e.target.checked;
+    else if (f === 'qty' || f === 'price') it[f] = parseNum(e.target.value);
+    else it[f] = e.target.value;
+    if (pendingImp.kind === 'img' && f === 'code'){
+      renderEditableItems('imgTbl', pendingImp.items, false);
+    }
+  }
+});
+
+$('dlgImport').addEventListener('click', e => {
+  if (e.target.id === 'pdfAddRow' && pendingImp){
+    pendingImp.items.push({use: true, code: '', name: '', location: $('impDefaultLoc').value, qty: 1, price: 0});
+    renderEditableItems('pdfTbl', pendingImp.items, $('impTargetArea').value === 'tienda');
+  }
+  if (e.target.id === 'imgAddRow' && pendingImp){
+    pendingImp.items.push({use: true, code: '', name: '', location: $('impDefaultLoc').value, qty: 1, price: 0, warn: false});
+    renderEditableItems('imgTbl', pendingImp.items, false);
+  }
+});
+
+/* Drag & Drop global */
+let dragDepth = 0;
+window.addEventListener('dragenter', e => {
+  if (e.dataTransfer?.types?.includes('Files')){ dragDepth++; $('drop').classList.add('on'); }
+});
+window.addEventListener('dragleave', () => {
+  if (--dragDepth <= 0){ dragDepth = 0; $('drop').classList.remove('on'); }
+});
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; $('drop').classList.remove('on');
+  const f = e.dataTransfer?.files?.[0];
+  if (f) requireAuth(() => handleFile(f, ui.area), 'Ingresa usuario y clave para importar este archivo.');
+});
+
+load(true);
+render();
+renderMsgs();
+</script>
+</body>
+</html>
+```[cite: 16]
